@@ -217,11 +217,11 @@ function preview(){
     <div class="pay"><b>Pay by EFT</b><br>${bank||"Add your banking details on the previous screen."}<br>Reference: ${esc(no)}</div>
     ${$("#nt").value?`<p class="m">${esc($("#nt").value)}</p>`:""}
   </div>
-  <button class="btn" id="pdf" type="button" style="width:100%;margin-top:12px">Download PDF</button><div class="row" style="margin-top:10px"><button class="btn alt" id="back" type="button">Back to edit</button><button class="btn alt" id="send" type="button">Share on WhatsApp</button></div><div class="row" style="margin-top:10px"><button class="btn alt" id="pd" type="button">${$("#st").value==="paid"?"Mark as unpaid":"Mark as paid"}</button><button class="btn alt" id="dp" type="button">Duplicate</button></div><div class="row"><button class="link" id="sv2" type="button">Save without sending</button><button class="link" id="il2" type="button">All invoices</button>${S.cur?`<button class="link rm" id="dx" type="button">Delete</button>`:""}</div>`;
+  <button class="btn" id="pdf" type="button" style="width:100%;margin-top:12px">Download PDF</button><div class="row" style="margin-top:10px"><button class="btn alt" id="back" type="button">Back to edit</button><button class="btn alt" id="send" type="button">Share PDF</button></div><button class="btn alt" id="wc" type="button" style="width:100%;margin-top:10px">Open client’s WhatsApp chat</button><div class="row" style="margin-top:10px"><button class="btn alt" id="pd" type="button">${$("#st").value==="paid"?"Mark as unpaid":"Mark as paid"}</button><button class="btn alt" id="dp" type="button">Duplicate</button></div><div class="row"><button class="link" id="sv2" type="button">Save without sending</button><button class="link" id="il2" type="button">All invoices</button>${S.cur?`<button class="link rm" id="dx" type="button">Delete</button>`:""}</div>`;
   $("#edit").classList.add("hide");$("#pv").classList.remove("hide");$(".bar").classList.add("hide");window.scrollTo(0,0);
   $("#back").onclick=()=>{$("#pv").classList.add("hide");$("#edit").classList.remove("hide");$(".bar").classList.remove("hide")};
   $("#pdf").onclick=makePDF;
-  $("#send").onclick=sendWA;wireInv();
+  $("#send").onclick=()=>sendWA();$("#wc").onclick=()=>sendWA(true);wireInv();
 }
 let ed=-1,rmI=-1,rmT;
 function manage(){
@@ -317,14 +317,14 @@ async function savePDF(r){
   if(dl){try{await dl.save({filename:r.name,data:r.doc.output("blob")});return true}catch(e){return false}}
   try{r.doc.save(r.name);return true}catch(e){return false}
 }
-async function sendWA(){
+async function sendWA(chat){
   if(!window.jspdf){toast("The PDF tool did not load. Check your connection.");return}
   let r;try{r=buildPDF()}catch(e){toast("Could not build the PDF");return}
   const c=client(),k=calc(),no=$("#no").value||"INV",biz=$("#bn").value||"us";
   const msg="Hi "+(c.n||"there")+", here is invoice "+no+" from "+biz+" for "+R(k.tot)+". Please use "+no+" as your EFT reference. Thank you!";
-  try{
+  if(!chat)try{
     const f=new File([r.doc.output("blob")],r.name,{type:"application/pdf"});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg,title:r.name});return}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg,title:r.name});newInv();toast("Shared. Ready for the next invoice");return}
   }catch(e){if(e&&e.name==="AbortError")return}
   const ok=await savePDF(r);
   let n=(c.w||"").replace(/\D/g,"");
@@ -384,6 +384,7 @@ function initB(){
   }
   if(!B.list.find(x=>x.id===B.cur))B.cur=B.list[0].id;
   applyB();persist();
+  const a=$("#wa a");if(a)a.onclick=()=>setTimeout(newInv,600);
 }
 const incr=n=>{const m=String(n).match(/^(.*?)(\d+)$/);return m?m[1]+String(+m[2]+1).padStart(m[2].length,"0"):n+"-2"};
 const effSt=()=>{const s=$("#st").value,d=$("#du").value;return s==="unpaid"&&d&&d<iso(0)?"overdue":s};
@@ -428,7 +429,7 @@ let dT,dA=false;
 function wireInv(){
   $("#pd").onclick=()=>{$("#st").value=$("#st").value==="paid"?"unpaid":"paid";saveInv();preview();toast($("#st").value==="paid"?"Marked as paid":"Marked as unpaid")};
   $("#dp").onclick=()=>{const v=saveInv();openInv(v.id,true)};
-  $("#sv2").onclick=()=>{saveInv();toast("Invoice saved")};
+  $("#sv2").onclick=()=>{saveInv();newInv();toast("Invoice saved. Ready for the next one")};
   $("#il2").onclick=()=>{listInv();scr("#il")};
   const d=$("#dx");
   if(d)d.onclick=e=>{
