@@ -296,8 +296,8 @@ async function makePDF(){
   if(!window.jspdf){toast("The PDF tool did not load. Check your connection.");return}
   let r;try{r=buildPDF()}catch(e){toast("Could not build the PDF");return}
   let dl=null;try{dl=window.claude?await window.claude.use("downloads"):null}catch(e){}
-  if(dl){try{await dl.save({filename:r.name,data:r.doc.output("blob")});toast("PDF saved")}catch(e){if(!e||e.code!=="declined")toast("Could not save the PDF")}}
-  else r.doc.save(r.name);
+  if(dl){try{await dl.save({filename:r.name,data:r.doc.output("blob")});newInv();toast("PDF saved. Ready for the next invoice")}catch(e){if(!e||e.code!=="declined")toast("Could not save the PDF")}}
+  else{r.doc.save(r.name);newInv();toast("PDF saved. Ready for the next invoice")}
 }
 function renderSp(){
   $("#sp").innerHTML=S.lines.map((l,i)=>`<div class="lr"><input data-i="${i}" data-f="n" value="${esc(l.n)}" placeholder="Line name" aria-label="Line name"><input inputmode="numeric" data-i="${i}" data-f="p" value="${l.p||""}" placeholder="R" aria-label="Price"><label class="chk"><input type="checkbox" data-i="${i}" data-f="a"${l.a?" checked":""}>Auto-add</label><button class="x" type="button" data-lx="${i}" aria-label="Remove line">×</button></div>`).join("")+`<button class="link" id="al" type="button">Add a line</button>`;
@@ -328,9 +328,10 @@ async function sendWA(chat){
     const f=new File([r.doc.output("blob")],r.name,{type:"application/pdf"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg,title:r.name});newInv();toast("Shared. Ready for the next invoice");return}
   }catch(e){if(e&&e.name==="AbortError")return}
-  const ok=await savePDF(r);
   let n=(c.w||"").replace(/\D/g,"");
   if(n[0]==="0")n="27"+n.slice(1);
+  if(!window.claude){r.doc.save(r.name);const w=window.open("https://wa.me/"+n+"?text="+encodeURIComponent(msg),"_blank");if(w){newInv();toast("PDF saved. Attach it in the chat.");return}}
+  const ok=window.claude?await savePDF(r):true;
   const old=$("#wa");if(old)old.remove();
   $("#pv").insertAdjacentHTML("beforeend",`<div class="card" id="wa" style="margin-top:12px"><p class="m2" style="margin:0 0 10px">${ok?"PDF saved. Tap below to open the chat, then attach the PDF.":"Could not save the PDF. Try Download PDF first."}</p>${ok?`<a class="btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}">Open WhatsApp</a>`:""}</div>`);
 }
