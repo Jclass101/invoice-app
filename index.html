@@ -60,7 +60,7 @@ details .f{margin-top:8px}.f>div{margin-bottom:10px}
 <div class="wrap">
 
 <div id="edit">
-  <div class="card"><label for="bs">Business</label><select id="bs" aria-label="Business"></select><div class="row" style="margin-top:6px"><button class="link" id="ib" type="button">Saved invoices</button><button class="link" id="nw" type="button">New invoice</button></div><button class="link rm" id="rb" type="button">Remove this business</button></div>
+  <div class="card"><label for="bs">Business</label><select id="bs" aria-label="Business"></select><div class="row" style="margin-top:6px"><button class="link" id="ib" type="button">Saved invoices</button><button class="link" id="nw" type="button">New invoice</button></div><details><summary>WhatsApp message</summary><textarea id="wm" rows="4" style="margin-top:8px"></textarea><p class="m2">Use {client}, {no}, {total}, {due} and {business}. Each business keeps its own wording.</p></details><button class="link rm" id="rb" type="button">Remove this business</button></div>
   <div class="card hide" id="nb"><label for="nn">Business name</label><input id="nn" placeholder="e.g. Gran’s B&amp;B"><label for="nt2" style="margin-top:10px">Start from</label><select id="nt2"><option value="bnb">Guesthouse or B&amp;B</option><option value="craft">Craft or print</option><option value="blank">Blank</option></select><div class="row" style="margin-top:12px"><button class="btn alt" id="nc2" type="button">Cancel</button><button class="btn" id="ng" type="button">Create</button></div></div>
   <h1>New invoice</h1>
   <p class="sub">Prototype. Nothing is saved or sent yet.</p>
@@ -199,6 +199,7 @@ function client(){
   return S.clients[S.sel]||{n:"",w:""};
 }
 function preview(){
+  chk();
   const c=client();
   if(S.sel==="new"&&c.n&&$("#sv").checked){S.clients.push({...c,x:0});saveC();S.sel=String(S.clients.length-1);clientSelect();$("#nc").classList.add("hide");$("#cn").value="";$("#cw").value="";$("#sv").checked=false;toast("Client saved")}
   const items=S.items.filter(i=>i.p>0&&i.q>0);
@@ -252,6 +253,7 @@ $("#cm").onclick=e=>{
   if(t.id==="mb"){$("#cm").classList.add("hide");$("#edit").classList.remove("hide");$(".bar").classList.remove("hide");clientSelect()}
 };
 function buildPDF(){
+  chk();
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"});
   const c=client(),items=S.items.filter(i=>i.p>0&&i.q>0),k=calc(),st=effSt(),no=$("#no").value||"INV",biz=$("#bn").value||"Business";
   const ink=[20,32,43],mute=[91,107,120],acc=[11,143,174],L=15,RR=195,m=R;
@@ -288,7 +290,7 @@ function buildPDF(){
   t("Pay by EFT",L+4,y+7,11,true);bl.forEach((l,n)=>t(l,L+4,y+13+n*5.5,10,false,ink));
   y+=bh+8;
   const nt=$("#nt").value.trim();if(nt)doc.splitTextToSize(nt,RR-L).forEach((l,n)=>t(l,L,y+n*5,10,false,mute));
-  saveInv();return{doc,name:no.replace(/[^\w-]+/g,"_")+".pdf"};
+  saveInv();return{doc,name:(no+(c.n?" "+c.n:"")).replace(/[^\w-]+/g,"_")+".pdf"};
 }
 async function makePDF(){
   if(!window.jspdf){toast("The PDF tool did not load. Check your connection.");return}
@@ -321,7 +323,7 @@ async function sendWA(chat){
   if(!window.jspdf){toast("The PDF tool did not load. Check your connection.");return}
   let r;try{r=buildPDF()}catch(e){toast("Could not build the PDF");return}
   const c=client(),k=calc(),no=$("#no").value||"INV",biz=$("#bn").value||"us";
-  const msg="Hi "+(c.n||"there")+", here is invoice "+no+" from "+biz+" for "+R(k.tot)+". Please use "+no+" as your EFT reference. Thank you!";
+  const msg=($("#wm").value||MSG.craft).replace(/\{(\w+)\}/g,(m,t)=>{const o={client:c.n||"there",no:no,total:R(k.tot),due:fd($("#du").value),business:biz};return t in o?o[t]:m});
   if(!chat)try{
     const f=new File([r.doc.output("blob")],r.name,{type:"application/pdf"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg,title:r.name});newInv();toast("Shared. Ready for the next invoice");return}
@@ -333,21 +335,22 @@ async function sendWA(chat){
   $("#pv").insertAdjacentHTML("beforeend",`<div class="card" id="wa" style="margin-top:12px"><p class="m2" style="margin:0 0 10px">${ok?"PDF saved. Tap below to open the chat, then attach the PDF.":"Could not save the PDF. Try Download PDF first."}</p>${ok?`<a class="btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}">Open WhatsApp</a>`:""}</div>`);
 }
 let B,sT,rbT,rbA=false;
+const MSG={craft:"Hi {client}, here is invoice {no} from {business} for {total}, due {due}. Please use {no} as your EFT reference. Thank you!",bnb:"Hi {client}, thank you for staying with us! Here is invoice {no} from {business} for {total}, due {due}. Please use {no} as your EFT reference."};
 const TPL={
-  craft:()=>({lines:[{n:"Labour",p:0,a:1},{n:"Consumables",p:0,a:1},{n:"Delivery",p:0,a:0},{n:"Design",p:0,a:0}],no:"INV-0001"}),
-  bnb:()=>({lines:[{n:"Nights",p:0,a:1},{n:"Breakfast",p:0,a:0},{n:"Laundry",p:0,a:0},{n:"Cleaning fee",p:0,a:0}],no:"BB-0001"}),
-  blank:()=>({lines:[],no:"INV-0001"})
+  craft:()=>({lines:[{n:"Labour",p:0,a:1},{n:"Consumables",p:0,a:1},{n:"Delivery",p:0,a:0},{n:"Design",p:0,a:0}],no:"INV-0001",msg:MSG.craft}),
+  bnb:()=>({lines:[{n:"Nights",p:0,a:1},{n:"Breakfast",p:0,a:0},{n:"Laundry",p:0,a:0},{n:"Cleaning fee",p:0,a:0}],no:"BB-0001",msg:MSG.bnb}),
+  blank:()=>({lines:[],no:"INV-0001",msg:MSG.craft})
 };
 const mk=(name,t)=>({id:"b"+Date.now().toString(36)+Math.floor(Math.random()*1000),name,logo:"",lw:0,lh:0,bk:"",ah:"",an:"",bc:"",clients:[],invs:[],...TPL[t]()});
 function snap(){
   const r=B.list.find(x=>x.id===B.cur);if(!r)return;
-  r.name=$("#bn").value;r.logo=S.logo;r.lw=S.lw||0;r.lh=S.lh||0;r.bk=$("#bk").value;r.ah=$("#ah").value;r.an=$("#an").value;r.bc=$("#bc").value;r.no=$("#no").value;r.clients=S.clients;r.lines=S.lines;
+  r.name=$("#bn").value;r.logo=S.logo;r.lw=S.lw||0;r.lh=S.lh||0;r.bk=$("#bk").value;r.ah=$("#ah").value;r.an=$("#an").value;r.bc=$("#bc").value;r.no=$("#no").value;r.msg=$("#wm").value;r.clients=S.clients;r.lines=S.lines;
 }
 function persist(){if(!B)return;snap();try{localStorage.setItem("biz",JSON.stringify(B))}catch(e){}}
 function selB(){$("#bs").innerHTML=B.list.map(b=>`<option value="${b.id}">${esc(b.name||"Unnamed")}</option>`).join("")+`<option value="new">Add a business…</option>`;$("#bs").value=B.cur}
 function applyB(){
   const r=B.list.find(x=>x.id===B.cur);
-  $("#bn").value=r.name;$("#bk").value=r.bk;$("#ah").value=r.ah;$("#an").value=r.an;$("#bc").value=r.bc;$("#no").value=r.no;
+  $("#bn").value=r.name;$("#bk").value=r.bk;$("#ah").value=r.ah;$("#an").value=r.an;$("#bc").value=r.bc;$("#no").value=r.no;$("#wm").value=r.msg||MSG.craft;
   S.logo=r.logo;S.lw=r.lw;S.lh=r.lh;$("#logo").innerHTML=S.logo?`<img alt="Logo" src="${S.logo}">`:"Your logo";
   S.clients=r.clients;S.lines=r.lines;
   selB();resetInv();renderSp();renderQuick();
@@ -425,6 +428,11 @@ function listInv(){
   $("#il").innerHTML=`<button class="link" id="lb" type="button">Back</button><h1>Invoices</h1><p class="sub">${esc(r.name||"")}</p><div class="card"><div class="m2">Still owed</div><div style="font-size:24px;font-weight:700">${R(owed)}</div><div class="m2">${od?od+" overdue":"Nothing overdue"}</div></div><button class="btn" id="ni" type="button" style="width:100%;margin-bottom:12px">New invoice</button><div class="card">${v.length?v.map(x=>{const s=invSt(x);return `<div class="cr" data-o="${x.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(x.no)} · ${esc(x.c.n||"No name")}</b><div class="m2">${fd(x.date)}</div></div><div style="text-align:right"><b>${R(x.tot)}</b><br><span class="chip ${s}">${s[0].toUpperCase()+s.slice(1)}</span></div></div>`}).join(""):`<p class="m2">No saved invoices yet. They appear here when you download or share one.</p>`}</div>`;
 }
 function newInv(){resetInv();scr("#edit")}
+function chk(){
+  if(!S.cur)return;
+  const r=B.list.find(x=>x.id===B.cur),v=(r.invs||[]).find(x=>x.id===S.cur);
+  if(v&&v.c.n!==client().n){S.cur=null;$("#no").value=incr(r.last||$("#no").value);setH();toast("Different client, so this is a new invoice: "+$("#no").value)}
+}
 let dT,dA=false;
 function wireInv(){
   $("#pd").onclick=()=>{$("#st").value=$("#st").value==="paid"?"unpaid":"paid";saveInv();preview();toast($("#st").value==="paid"?"Marked as paid":"Marked as unpaid")};
