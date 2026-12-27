@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Invoice prototype</title>
+<style>
+:root{--ink:#14202B;--mute:#5B6B78;--paper:#F4F7F9;--card:#fff;--line:#D9E1E7;--acc:#0B8FAE;--acc-ink:#fff;--warn:#C2255C;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#E8EEF2;--mute:#93A4B1;--paper:#0F171D;--card:#17222A;--line:#2A3944;--acc:#35B6D4;--acc-ink:#06232B;--warn:#F06595;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#E8EEF2;--mute:#93A4B1;--paper:#0F171D;--card:#17222A;--line:#2A3944;--acc:#35B6D4;--acc-ink:#06232B;--warn:#F06595;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;padding-bottom:96px}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 2px;letter-spacing:-.01em}
+h2{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:600}
+.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:56px;height:56px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;overflow:hidden;font-size:11px;color:var(--mute);text-align:center;flex:none;background:var(--paper)}
+.logo img{width:100%;height:100%;object-fit:contain}
+.link{background:none;border:0;color:var(--acc);font:inherit;padding:6px 0;cursor:pointer;min-height:44px}
+details summary{cursor:pointer;color:var(--acc);padding:8px 0;min-height:44px}
+details .f{margin-top:8px}.f>div{margin-bottom:10px}
+.li{border-top:1px solid var(--line);padding:12px 0}.li:first-child{border-top:0;padding-top:0}
+.li .r{display:grid;grid-template-columns:64px 1fr auto 44px;gap:8px;align-items:end;margin-top:8px}
+.lt{font-weight:600;min-width:72px;text-align:right;padding-bottom:11px}
+.x{width:44px;height:44px;border:1px solid var(--line);background:none;color:var(--warn);border-radius:10px;font-size:20px;cursor:pointer}
+.tog{display:flex;gap:10px;align-items:center;margin-top:10px}.tog input{width:22px;height:22px;min-height:0}.tog label{margin:0;font-size:15px;color:var(--ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.tot{flex:1}.tot small{display:block;color:var(--mute);font-size:12px}.tot b{font-size:22px}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:12px;font:inherit;font-weight:600;padding:12px 18px;min-height:48px;cursor:pointer}
+.btn.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}.chips span{font-size:13px;color:var(--mute)}.qb{background:none;border:1px solid var(--acc);color:var(--acc);border-radius:99px;font:inherit;font-size:14px;padding:8px 14px;min-height:40px;cursor:pointer}
+.cr{display:flex;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line)}.m2{color:var(--mute);font-size:13px}.rm{color:var(--warn)}
+.paper .sb{display:flex;justify-content:space-between;padding:3px 4px;color:#5B6B78}
+.lr{display:grid;grid-template-columns:1fr 84px auto 44px;gap:6px;align-items:center;margin-bottom:8px}.chk{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute);margin:0}.chk input{width:20px;height:20px;min-height:0}
+.hide{display:none}
+.paper{background:#fff;color:#14202B;border-radius:6px;padding:20px;border:1px solid var(--line);font-size:14px}
+.paper .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:2px solid #0B8FAE;padding-bottom:12px;margin-bottom:12px}
+.paper .top img{max-width:90px;max-height:60px;object-fit:contain}
+.paper h3{margin:0;font-size:20px}.paper .m{color:#5B6B78}
+.paper table{width:100%;border-collapse:collapse;margin:12px 0}
+.paper th{text-align:left;font-weight:600;color:#5B6B78;font-size:12px;border-bottom:1px solid #D9E1E7;padding:6px 4px}
+.paper td{padding:8px 4px;border-bottom:1px solid #EEF2F5;vertical-align:top}.paper td.n,.paper th.n{text-align:right;white-space:nowrap}
+.paper .gt{display:flex;justify-content:space-between;font-size:18px;font-weight:700;padding:8px 4px}
+.paper .pay{background:#F1F6F8;border-radius:8px;padding:10px;margin-top:10px;font-size:13px}
+.chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;background:#E3F3F7;color:#0B6F88}
+.chip.paid{background:#E2F5E9;color:#1B7A3A}.chip.overdue{background:#FBE4EC;color:#A31A4A}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="edit">
+  <div class="card"><label for="bs">Business</label><select id="bs" aria-label="Business"></select><div class="row" style="margin-top:6px"><button class="link" id="ib" type="button">Saved invoices</button><button class="link" id="nw" type="button">New invoice</button></div><button class="link rm" id="rb" type="button">Remove this business</button></div>
+  <div class="card hide" id="nb"><label for="nn">Business name</label><input id="nn" placeholder="e.g. Gran’s B&amp;B"><label for="nt2" style="margin-top:10px">Start from</label><select id="nt2"><option value="bnb">Guesthouse or B&amp;B</option><option value="craft">Craft or print</option><option value="blank">Blank</option></select><div class="row" style="margin-top:12px"><button class="btn alt" id="nc2" type="button">Cancel</button><button class="btn" id="ng" type="button">Create</button></div></div>
+  <h1>New invoice</h1>
+  <p class="sub">Prototype. Nothing is saved or sent yet.</p>
+
+  <div class="card">
+    <div class="brand">
+      <div class="logo" id="logo">Your logo</div>
+      <div style="flex:1">
+        <input id="bn" placeholder="Business name" value="Your business name" aria-label="Business name">
+        <button class="link" id="up" type="button">Add logo</button>
+        <input type="file" id="file" accept="image/*" class="hide">
+      </div>
+    </div>
+    <details>
+      <summary>Banking details for EFT</summary>
+      <div class="f">
+        <div><label>Bank</label><input id="bk" placeholder="e.g. FNB"></div>
+        <div><label>Account holder</label><input id="ah"></div>
+        <div class="row"><div><label>Account number</label><input id="an" inputmode="numeric"></div><div><label>Branch code</label><input id="bc" inputmode="numeric"></div></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>Invoice details</h2>
+    <div class="row">
+      <div><label>Invoice number</label><input id="no" value="INV-0001"></div>
+      <div><label>Status</label><select id="st"><option value="unpaid">Unpaid</option><option value="paid">Paid</option><option value="overdue">Overdue</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Date</label><input type="date" id="dt"></div>
+      <div><label>Due date</label><input type="date" id="du"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Client</h2>
+    <select id="cs" aria-label="Client"></select>
+    <button class="link" id="mc" type="button">Manage clients</button>
+    <div id="nc" class="hide" style="margin-top:10px">
+      <div class="row">
+        <div><label>Name</label><input id="cn" placeholder="Client name"></div>
+        <div><label>WhatsApp number</label><input id="cw" inputmode="tel" placeholder="082 000 0000"></div>
+      </div>
+      <div class="tog"><input type="checkbox" id="sv"><label for="sv">Save to my clients</label></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Items</h2>
+    <div id="items"></div>
+    <button class="link" id="add" type="button">Add another item</button>
+    <div class="chips"><span>Quick add:</span><span id="quick" class="chips"></span></div>
+    <details><summary>Quick-add lines and prices</summary><p class="m2" style="margin:8px 0">These are this business’s quick-add lines. Set a price once and it fills in when the line is added. Tick Auto-add to start every new invoice with that line. Quantity and price can still be changed on any invoice.</p><div class="f" id="sp"></div></details>
+  </div>
+
+  <div class="card">
+    <label for="nt">Note for the client (optional)</label>
+    <textarea id="nt" rows="2" placeholder="e.g. Thank you! Please use the invoice number as your EFT reference."></textarea>
+  </div>
+</div>
+
+<div id="pv" class="hide"></div>
+<div id="cm" class="hide"></div>
+<div id="il" class="hide"></div>
+</div>
+
+<div class="bar"><div class="in">
+  <div class="tot"><small>Total</small><b id="tt">R0</b><small id="ds"></small></div>
+  <button class="btn" id="go" type="button">Preview invoice</button>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const R=n=>"R"+Math.round(n).toLocaleString("en-ZA").replace(/\u00a0|\u202f/g," ");
+const iso=d=>{const x=new Date();x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)};
+const fd=s=>s?new Date(s+"T12:00:00").toLocaleDateString("en-ZA",{day:"numeric",month:"short",year:"numeric"}):"";
+const price=n=>{const l=S.lines.find(x=>x.n===n);return l?l.p:0};
+const DEF=[{n:"Thandi Nkosi",w:"082 555 0142",x:10},{n:"Pieter van Wyk",w:"071 555 0198",x:0}];
+function loadC(){try{const v=JSON.parse(localStorage.getItem("clients"));if(Array.isArray(v))return v}catch(e){}return DEF.map(c=>({...c}))}
+function saveC(){persist()}
+const S={logo:"",clients:[],lines:[],sel:"0",items:[]};
+let toastT;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
+
+$("#dt").value=iso(0);$("#du").value=iso(7);
+
+function clientSelect(){
+  $("#cs").innerHTML=S.clients.map((c,i)=>`<option value="${i}">${esc(c.n)}${c.x?` (${c.x}% off)`:""}</option>`).join("")+`<option value="new">New client…</option>`;
+  if(S.sel!=="new"&&!S.clients[S.sel])S.sel=S.clients.length?"0":"new";
+  $("#cs").value=S.sel;$("#nc").classList.toggle("hide",S.sel!=="new");total();
+}
+$("#cs").onchange=e=>{S.lockPc=null;S.sel=e.target.value;$("#nc").classList.toggle("hide",S.sel!=="new");total()};
+clientSelect();
+
+function renderItems(){
+  $("#items").innerHTML=S.items.map((it,i)=>`<div class="li"><input data-i="${i}" data-k="d" placeholder="What did you make or do?" value="${esc(it.d)}" aria-label="Item description"><div class="r"><div><label>Qty</label><input inputmode="numeric" data-i="${i}" data-k="q" value="${it.q}"></div><div><label>Price (R)</label><input inputmode="numeric" data-i="${i}" data-k="p" value="${it.p||""}"></div><div class="lt" id="lt${i}">${R(it.q*it.p)}</div><button class="x" type="button" data-rm="${i}" aria-label="Remove item">×</button></div></div>`).join("");
+  total();
+}
+function calc(){const sub=S.items.reduce((a,i)=>a+i.q*i.p,0);const c=S.sel==="new"?null:S.clients[S.sel];const pc=S.lockPc!=null?S.lockPc:(c&&c.x?c.x:0);const d=Math.round(sub*pc/100);return{sub,pc,d,tot:sub-d}}
+function total(){const k=calc();$("#tt").textContent=R(k.tot);$("#ds").textContent=k.d?`includes ${k.pc}% discount (−${R(k.d)})`:""}
+$("#items").addEventListener("input",e=>{
+  const i=e.target.dataset.i,k=e.target.dataset.k;if(i===undefined)return;
+  S.items[i][k]=k==="d"?e.target.value:(parseInt(e.target.value.replace(/\D/g,""),10)||0);
+  const l=$("#lt"+i);if(l)l.textContent=R(S.items[i].q*S.items[i].p);total();
+});
+$("#items").addEventListener("click",e=>{
+  const r=e.target.dataset.rm;if(r===undefined)return;
+  if(S.items.length>1)S.items.splice(r,1);else S.items=[{d:"",q:1,p:0}];
+  renderItems();
+});
+$("#add").onclick=()=>{S.items.push({d:"",q:1,p:0});renderItems();const a=document.querySelectorAll("#items .li:last-child input")[0];if(a)a.focus()};
+renderItems();
+function renderQuick(){$("#quick").innerHTML=S.lines.filter(l=>l.n).map(l=>`<button class="qb" type="button" data-q="${esc(l.n)}">${esc(l.n)}</button>`).join("")}
+$("#quick").onclick=e=>{
+  const q=e.target.dataset.q;if(!q)return;
+  let i=S.items.findIndex(x=>!x.d&&!x.p);
+  if(i<0){S.items.push({d:q,q:1,p:price(q)});i=S.items.length-1}else{S.items[i].d=q;S.items[i].p=price(q)}
+  renderItems();
+  const p=document.querySelector(`#items input[data-i="${i}"][data-k="${price(q)?"q":"p"}"]`);if(p)p.focus();
+};
+
+$("#up").onclick=()=>$("#file").click();
+$("#file").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const mx=400,s=Math.min(1,mx/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s),cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(im,0,0,w,h);S.logo=cv.toDataURL("image/png");S.lw=w;S.lh=h;persist();$("#logo").innerHTML=`<img alt="Logo" src="${S.logo}">`};im.onerror=()=>toast("Could not read that image");im.src=r.result};
+  r.readAsDataURL(f);
+};
+
+function client(){
+  if(S.sel==="new")return{n:$("#cn").value.trim(),w:$("#cw").value.trim()};
+  return S.clients[S.sel]||{n:"",w:""};
+}
+function preview(){
+  const c=client();
+  if(S.sel==="new"&&c.n&&$("#sv").checked){S.clients.push({...c,x:0});saveC();S.sel=String(S.clients.length-1);clientSelect();$("#nc").classList.add("hide");$("#cn").value="";$("#cw").value="";$("#sv").checked=false;toast("Client saved")}
+  const items=S.items.filter(i=>i.p>0&&i.q>0);
+  const k=calc();
+  const st=effSt(),no=$("#no").value||"INV";
+  const bank=[$("#bk").value,$("#ah").value,$("#an").value&&("Acc "+$("#an").value),$("#bc").value&&("Branch "+$("#bc").value)].filter(Boolean).map(esc).join(" · ");
+  $("#pv").innerHTML=`<h1>Preview</h1><p class="sub">This is roughly what the client will receive.</p>
+  <div class="paper">
+    <div class="top"><div><h3>${esc($("#bn").value||"Business")}</h3><div class="m">Invoice ${esc(no)}</div><span class="chip ${st}">${st[0].toUpperCase()+st.slice(1)}</span></div>${S.logo?`<img alt="Logo" src="${S.logo}">`:""}</div>
+    <div class="m">Billed to</div><div><b>${esc(c.n||"No client selected")}</b>${c.w?"<br>"+esc(c.w):""}</div>
+    <div class="m" style="margin-top:8px">Date ${fd($("#dt").value)} · Due ${fd($("#du").value)}</div>
+    <table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Total</th></tr></thead><tbody>
+    ${items.length?items.map(i=>`<tr><td>${esc(i.d||"Item")}</td><td class="n">${i.q}</td><td class="n">${R(i.p)}</td><td class="n">${R(i.q*i.p)}</td></tr>`).join(""):`<tr><td colspan="4" class="m">No items yet</td></tr>`}
+    </tbody></table>
+    ${k.d?`<div class="sb"><span>Subtotal</span><span>${R(k.sub)}</span></div><div class="sb"><span>Discount (${k.pc}%)</span><span>−${R(k.d)}</span></div>`:""}<div class="gt"><span>Total due</span><span>${R(k.tot)}</span></div>
+    <div class="pay"><b>Pay by EFT</b><br>${bank||"Add your banking details on the previous screen."}<br>Reference: ${esc(no)}</div>
+    ${$("#nt").value?`<p class="m">${esc($("#nt").value)}</p>`:""}
+  </div>
+  <button class="btn" id="pdf" type="button" style="width:100%;margin-top:12px">Download PDF</button><div class="row" style="margin-top:10px"><button class="btn alt" id="back" type="button">Back to edit</button><button class="btn alt" id="send" type="button">Share on WhatsApp</button></div><div class="row" style="margin-top:10px"><button class="btn alt" id="pd" type="button">${$("#st").value==="paid"?"Mark as unpaid":"Mark as paid"}</button><button class="btn alt" id="dp" type="button">Duplicate</button></div><div class="row"><button class="link" id="sv2" type="button">Save without sending</button><button class="link" id="il2" type="button">All invoices</button>${S.cur?`<button class="link rm" id="dx" type="button">Delete</button>`:""}</div>`;
+  $("#edit").classList.add("hide");$("#pv").classList.remove("hide");$(".bar").classList.add("hide");window.scrollTo(0,0);
+  $("#back").onclick=()=>{$("#pv").classList.add("hide");$("#edit").classList.remove("hide");$(".bar").classList.remove("hide")};
+  $("#pdf").onclick=makePDF;
+  $("#send").onclick=sendWA;wireInv();
+}
+let ed=-1,rmI=-1,rmT;
+function manage(){
+  const c=ed>=0?S.clients[ed]:{n:"",w:"",x:0};
+  const rows=S.clients.length?S.clients.map((k,i)=>`<div class="cr"><div style="flex:1;min-width:0"><b>${esc(k.n)}</b><div class="m2">${esc(k.w||"No number")}${k.x?` · ${k.x}% discount`:""}</div></div><button class="link" data-e="${i}" type="button">Edit</button><button class="link rm" data-d="${i}" type="button">Remove</button></div>`).join(""):`<p class="m2">No clients yet. Add your first one above.</p>`;
+  $("#cm").innerHTML=`<h1>Clients</h1><p class="sub">Add, edit or remove clients and give regulars a standing discount.</p><div class="card"><h2>${ed>=0?"Edit client":"Add client"}</h2><div class="row"><div><label>Name</label><input id="mn" value="${esc(c.n)}"></div><div><label>WhatsApp number</label><input id="mw" inputmode="tel" value="${esc(c.w)}"></div></div><div style="margin-top:10px"><label>Discount (%)</label><input id="mx" inputmode="numeric" value="${c.x||""}" placeholder="0"></div><div class="row" style="margin-top:12px">${ed>=0?`<button class="btn alt" id="mcx" type="button">Cancel</button>`:""}<button class="btn" id="ms" type="button">${ed>=0?"Save changes":"Add client"}</button></div></div><div class="card"><h2>Saved clients (${S.clients.length})</h2>${rows}</div><button class="btn" id="mb" type="button" style="width:100%">Done</button>`;
+}
+$("#mc").onclick=()=>{ed=-1;manage();$("#edit").classList.add("hide");$("#cm").classList.remove("hide");$(".bar").classList.add("hide");window.scrollTo(0,0)};
+$("#cm").onclick=e=>{
+  const t=e.target;
+  if(t.dataset.e!==undefined){ed=+t.dataset.e;manage();window.scrollTo(0,0);return}
+  if(t.dataset.d!==undefined){
+    const i=+t.dataset.d;
+    if(rmI===i){
+      S.clients.splice(i,1);saveC();ed=-1;rmI=-1;
+      if(S.sel!=="new"){if(+S.sel===i)S.sel="0";else if(+S.sel>i)S.sel=String(+S.sel-1)}
+      manage();toast("Client removed");
+    }else{rmI=i;t.textContent="Tap again";clearTimeout(rmT);rmT=setTimeout(()=>{rmI=-1;if(t.isConnected)t.textContent="Remove"},3000)}
+    return;
+  }
+  if(t.id==="ms"){
+    const n=$("#mn").value.trim();if(!n){toast("Enter the client’s name");return}
+    const x=Math.min(100,parseInt($("#mx").value.replace(/\D/g,""),10)||0),v={n,w:$("#mw").value.trim(),x};
+    if(ed>=0)S.clients[ed]=v;else S.clients.push(v);
+    saveC();ed=-1;manage();toast("Client saved");return;
+  }
+  if(t.id==="mcx"){ed=-1;manage();return}
+  if(t.id==="mb"){$("#cm").classList.add("hide");$("#edit").classList.remove("hide");$(".bar").classList.remove("hide");clientSelect()}
+};
+function buildPDF(){
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"});
+  const c=client(),items=S.items.filter(i=>i.p>0&&i.q>0),k=calc(),st=effSt(),no=$("#no").value||"INV",biz=$("#bn").value||"Business";
+  const ink=[20,32,43],mute=[91,107,120],acc=[11,143,174],L=15,RR=195,m=R;
+  let y=20;
+  const t=(s,x,yy,sz,b,col,al)=>{doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(sz);doc.setTextColor(...(col||ink));doc.text(String(s),x,yy,{align:al||"left"})};
+  if(S.logo){const sc=Math.min(40/S.lw,25/S.lh),w=S.lw*sc,h=S.lh*sc;doc.addImage(S.logo,"PNG",RR-w,y-6,w,h)}
+  t(biz,L,y,20,true);
+  t("Invoice "+no,L,y+7,11,false,mute);
+  t(st[0].toUpperCase()+st.slice(1),L,y+13,11,true,st==="paid"?[27,122,58]:st==="overdue"?[163,26,74]:acc);
+  y=48;doc.setDrawColor(...acc);doc.setLineWidth(.6);doc.line(L,y,RR,y);
+  y+=8;t("Billed to",L,y,9,false,mute);t("Date",RR,y,9,false,mute,"right");
+  y+=6;t(c.n||"Client",L,y,12,true);t(fd($("#dt").value),RR,y,11,false,ink,"right");
+  y+=6;if(c.w)t(c.w,L,y,10,false,mute);t("Due "+fd($("#du").value),RR,y,10,false,mute,"right");
+  y+=12;
+  const head=()=>{t("Item",L,y,9,true,mute);t("Qty",140,y,9,true,mute,"right");t("Price",168,y,9,true,mute,"right");t("Total",RR,y,9,true,mute,"right");doc.setDrawColor(217,225,231);doc.setLineWidth(.3);doc.line(L,y+2,RR,y+2);y+=8};
+  head();
+  items.forEach(i=>{
+    const ls=doc.splitTextToSize(i.d||"Item",105);
+    if(y+ls.length*5>270){doc.addPage();y=20;head()}
+    ls.forEach((l,n)=>t(l,L,y+n*5,11));
+    t(i.q,140,y,11,false,ink,"right");t(m(i.p),168,y,11,false,ink,"right");t(m(i.q*i.p),RR,y,11,false,ink,"right");
+    y+=ls.length*5+3;doc.setDrawColor(238,242,245);doc.line(L,y-2,RR,y-2);
+  });
+  if(!items.length){t("No items yet",L,y,11,false,mute);y+=8}
+  if(y>235){doc.addPage();y=20}
+  y+=4;
+  if(k.d){t("Subtotal",168,y,11,false,mute,"right");t(m(k.sub),RR,y,11,false,mute,"right");y+=6;t("Discount ("+k.pc+"%)",168,y,11,false,mute,"right");t("-"+m(k.d),RR,y,11,false,mute,"right");y+=7}
+  t("Total due",168,y,13,true,ink,"right");t(m(k.tot),RR,y,13,true,ink,"right");y+=12;
+  const bl=[$("#bk").value,$("#ah").value,$("#an").value&&"Account number: "+$("#an").value,$("#bc").value&&"Branch code: "+$("#bc").value].filter(Boolean);
+  if(!bl.length)bl.push("Banking details not added yet");
+  bl.push("Reference: "+no);
+  const bh=12+bl.length*5.5;
+  doc.setFillColor(241,246,248);doc.roundedRect(L,y,RR-L,bh,2,2,"F");
+  t("Pay by EFT",L+4,y+7,11,true);bl.forEach((l,n)=>t(l,L+4,y+13+n*5.5,10,false,ink));
+  y+=bh+8;
+  const nt=$("#nt").value.trim();if(nt)doc.splitTextToSize(nt,RR-L).forEach((l,n)=>t(l,L,y+n*5,10,false,mute));
+  saveInv();return{doc,name:no.replace(/[^\w-]+/g,"_")+".pdf"};
+}
+async function makePDF(){
+  if(!window.jspdf){toast("The PDF tool did not load. Check your connection.");return}
+  let r;try{r=buildPDF()}catch(e){toast("Could not build the PDF");return}
+  let dl=null;try{dl=window.claude?await window.claude.use("downloads"):null}catch(e){}
+  if(dl){try{await dl.save({filename:r.name,data:r.doc.output("blob")});toast("PDF saved")}catch(e){if(!e||e.code!=="declined")toast("Could not save the PDF")}}
+  else r.doc.save(r.name);
+}
+function renderSp(){
+  $("#sp").innerHTML=S.lines.map((l,i)=>`<div class="lr"><input data-i="${i}" data-f="n" value="${esc(l.n)}" placeholder="Line name" aria-label="Line name"><input inputmode="numeric" data-i="${i}" data-f="p" value="${l.p||""}" placeholder="R" aria-label="Price"><label class="chk"><input type="checkbox" data-i="${i}" data-f="a"${l.a?" checked":""}>Auto-add</label><button class="x" type="button" data-lx="${i}" aria-label="Remove line">×</button></div>`).join("")+`<button class="link" id="al" type="button">Add a line</button>`;
+}
+$("#sp").addEventListener("input",e=>{
+  const t=e.target,i=t.dataset.i,f=t.dataset.f;if(i===undefined)return;
+  const l=S.lines[i];
+  if(f==="n"){l.n=t.value;renderQuick()}
+  else if(f==="p"){const old=l.p||0;l.p=parseInt(t.value.replace(/\D/g,""),10)||0;S.items.forEach(x=>{if(x.d===l.n&&(!x.p||x.p===old))x.p=l.p});renderItems()}
+  else if(f==="a")l.a=t.checked?1:0;
+});
+$("#sp").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.dataset.lx!==undefined){S.lines.splice(+t.dataset.lx,1);renderSp();renderQuick();persist()}
+  else if(t.id==="al"){S.lines.push({n:"",p:0,a:0});renderSp();const a=$("#sp").querySelectorAll('input[data-f="n"]');a[a.length-1].focus()}
+});
+async function savePDF(r){
+  let dl=null;try{dl=window.claude?await window.claude.use("downloads"):null}catch(e){}
+  if(dl){try{await dl.save({filename:r.name,data:r.doc.output("blob")});return true}catch(e){return false}}
+  try{r.doc.save(r.name);return true}catch(e){return false}
+}
+async function sendWA(){
+  if(!window.jspdf){toast("The PDF tool did not load. Check your connection.");return}
+  let r;try{r=buildPDF()}catch(e){toast("Could not build the PDF");return}
+  const c=client(),k=calc(),no=$("#no").value||"INV",biz=$("#bn").value||"us";
+  const msg="Hi "+(c.n||"there")+", here is invoice "+no+" from "+biz+" for "+R(k.tot)+". Please use "+no+" as your EFT reference. Thank you!";
+  try{
+    const f=new File([r.doc.output("blob")],r.name,{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg,title:r.name});return}
+  }catch(e){if(e&&e.name==="AbortError")return}
+  const ok=await savePDF(r);
+  let n=(c.w||"").replace(/\D/g,"");
+  if(n[0]==="0")n="27"+n.slice(1);
+  const old=$("#wa");if(old)old.remove();
+  $("#pv").insertAdjacentHTML("beforeend",`<div class="card" id="wa" style="margin-top:12px"><p class="m2" style="margin:0 0 10px">${ok?"PDF saved. Tap below to open the chat, then attach the PDF.":"Could not save the PDF. Try Download PDF first."}</p>${ok?`<a class="btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}">Open WhatsApp</a>`:""}</div>`);
+}
+let B,sT,rbT,rbA=false;
+const TPL={
+  craft:()=>({lines:[{n:"Labour",p:0,a:1},{n:"Consumables",p:0,a:1},{n:"Delivery",p:0,a:0},{n:"Design",p:0,a:0}],no:"INV-0001"}),
+  bnb:()=>({lines:[{n:"Nights",p:0,a:1},{n:"Breakfast",p:0,a:0},{n:"Laundry",p:0,a:0},{n:"Cleaning fee",p:0,a:0}],no:"BB-0001"}),
+  blank:()=>({lines:[],no:"INV-0001"})
+};
+const mk=(name,t)=>({id:"b"+Date.now().toString(36)+Math.floor(Math.random()*1000),name,logo:"",lw:0,lh:0,bk:"",ah:"",an:"",bc:"",clients:[],invs:[],...TPL[t]()});
+function snap(){
+  const r=B.list.find(x=>x.id===B.cur);if(!r)return;
+  r.name=$("#bn").value;r.logo=S.logo;r.lw=S.lw||0;r.lh=S.lh||0;r.bk=$("#bk").value;r.ah=$("#ah").value;r.an=$("#an").value;r.bc=$("#bc").value;r.no=$("#no").value;r.clients=S.clients;r.lines=S.lines;
+}
+function persist(){if(!B)return;snap();try{localStorage.setItem("biz",JSON.stringify(B))}catch(e){}}
+function selB(){$("#bs").innerHTML=B.list.map(b=>`<option value="${b.id}">${esc(b.name||"Unnamed")}</option>`).join("")+`<option value="new">Add a business…</option>`;$("#bs").value=B.cur}
+function applyB(){
+  const r=B.list.find(x=>x.id===B.cur);
+  $("#bn").value=r.name;$("#bk").value=r.bk;$("#ah").value=r.ah;$("#an").value=r.an;$("#bc").value=r.bc;$("#no").value=r.no;
+  S.logo=r.logo;S.lw=r.lw;S.lh=r.lh;$("#logo").innerHTML=S.logo?`<img alt="Logo" src="${S.logo}">`:"Your logo";
+  S.clients=r.clients;S.lines=r.lines;
+  selB();resetInv();renderSp();renderQuick();
+}
+$("#bs").onchange=e=>{
+  persist();
+  const v=e.target.value;
+  if(v==="new"){$("#nb").classList.remove("hide");$("#bs").value=B.cur;return}
+  B.cur=v;applyB();persist();toast("Switched to "+(B.list.find(x=>x.id===v).name||"business"));
+};
+$("#nc2").onclick=()=>$("#nb").classList.add("hide");
+$("#ng").onclick=()=>{
+  const n=$("#nn").value.trim();if(!n){toast("Enter a business name");return}
+  const r=mk(n,$("#nt2").value);B.list.push(r);B.cur=r.id;
+  $("#nb").classList.add("hide");$("#nn").value="";applyB();persist();toast("Business added");
+};
+$("#rb").onclick=e=>{
+  if(B.list.length<2){toast("You need at least one business");return}
+  if(!rbA){rbA=true;e.target.textContent="Tap again to remove it for good";clearTimeout(rbT);rbT=setTimeout(()=>{rbA=false;$("#rb").textContent="Remove this business"},3000);return}
+  rbA=false;clearTimeout(rbT);e.target.textContent="Remove this business";
+  B.list=B.list.filter(x=>x.id!==B.cur);B.cur=B.list[0].id;applyB();persist();toast("Business removed");
+};
+document.addEventListener("input",e=>{
+  if(e.target.id==="bn"){const o=$("#bs").selectedOptions[0];if(o&&$("#bs").value!=="new")o.textContent=e.target.value||"Unnamed"}
+  clearTimeout(sT);sT=setTimeout(persist,400);
+});
+function initB(){
+  try{B=JSON.parse(localStorage.getItem("biz"))}catch(e){B=null}
+  if(!B||!B.list||!B.list.length){
+    const r=mk("Your business name","craft");
+    r.clients=loadC();
+    try{const p=JSON.parse(localStorage.getItem("prices"))||{};r.lines.forEach(l=>{if(p[l.n])l.p=p[l.n]})}catch(e){}
+    B={cur:r.id,list:[r]};
+  }
+  if(!B.list.find(x=>x.id===B.cur))B.cur=B.list[0].id;
+  applyB();persist();
+}
+const incr=n=>{const m=String(n).match(/^(.*?)(\d+)$/);return m?m[1]+String(+m[2]+1).padStart(m[2].length,"0"):n+"-2"};
+const effSt=()=>{const s=$("#st").value,d=$("#du").value;return s==="unpaid"&&d&&d<iso(0)?"overdue":s};
+const invSt=x=>x.st==="paid"?"paid":(x.due&&x.due<iso(0)?"overdue":"unpaid");
+function scr(id){["#edit","#pv","#cm","#il"].forEach(s=>$(s).classList.add("hide"));$(id).classList.remove("hide");$(".bar").classList.toggle("hide",id!=="#edit");window.scrollTo(0,0)}
+function setH(){$("#edit h1").textContent=S.cur?"Invoice "+$("#no").value:"New invoice"}
+function resetInv(){
+  const r=B.list.find(x=>x.id===B.cur);
+  S.cur=null;S.lockPc=null;S.sel="0";
+  $("#nt").value="";$("#st").value="unpaid";$("#dt").value=iso(0);$("#du").value=iso(7);$("#cn").value="";$("#cw").value="";$("#sv").checked=false;
+  if(r&&r.last)$("#no").value=incr(r.last);
+  S.items=S.lines.filter(l=>l.a&&l.n).map(l=>({d:l.n,q:1,p:l.p}));if(!S.items.length)S.items=[{d:"",q:1,p:0}];
+  clientSelect();renderItems();setH();
+}
+function saveInv(){
+  const r=B.list.find(x=>x.id===B.cur);r.invs=r.invs||[];
+  const c=client(),k=calc(),no=$("#no").value||"INV";
+  const rec={id:S.cur||("i"+Date.now().toString(36)),no,date:$("#dt").value,due:$("#du").value,st:$("#st").value,c:{n:c.n,w:c.w},pc:k.pc,items:S.items.filter(i=>i.p>0&&i.q>0).map(i=>({d:i.d,q:i.q,p:i.p})),note:$("#nt").value,sub:k.sub,d:k.d,tot:k.tot,t:Date.now()};
+  const i=r.invs.findIndex(x=>x.id===rec.id);
+  if(i>=0){rec.t=r.invs[i].t;r.invs[i]=rec}else{r.invs.push(rec);r.last=no}
+  S.cur=rec.id;persist();setH();return rec;
+}
+function openInv(id,dup){
+  const r=B.list.find(x=>x.id===B.cur),v=(r.invs||[]).find(x=>x.id===id);if(!v)return;
+  resetInv();
+  S.items=v.items.length?v.items.map(i=>({...i})):[{d:"",q:1,p:0}];
+  $("#nt").value=v.note||"";
+  const ix=S.clients.findIndex(c=>c.n===v.c.n);
+  if(dup&&ix>=0)S.sel=String(ix);
+  else{S.sel="new";$("#cn").value=v.c.n;$("#cw").value=v.c.w;S.lockPc=v.pc}
+  if(!dup){S.cur=v.id;$("#no").value=v.no;$("#dt").value=v.date;$("#du").value=v.due;$("#st").value=v.st}
+  clientSelect();renderItems();setH();
+  if(dup){scr("#edit");toast("Copied. Change what you need.")}else preview();
+}
+function listInv(){
+  const r=B.list.find(x=>x.id===B.cur),v=(r.invs||[]).slice().sort((a,b)=>b.t-a.t);
+  const owed=v.filter(x=>x.st!=="paid").reduce((a,x)=>a+x.tot,0),od=v.filter(x=>invSt(x)==="overdue").length;
+  $("#il").innerHTML=`<button class="link" id="lb" type="button">Back</button><h1>Invoices</h1><p class="sub">${esc(r.name||"")}</p><div class="card"><div class="m2">Still owed</div><div style="font-size:24px;font-weight:700">${R(owed)}</div><div class="m2">${od?od+" overdue":"Nothing overdue"}</div></div><button class="btn" id="ni" type="button" style="width:100%;margin-bottom:12px">New invoice</button><div class="card">${v.length?v.map(x=>{const s=invSt(x);return `<div class="cr" data-o="${x.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(x.no)} · ${esc(x.c.n||"No name")}</b><div class="m2">${fd(x.date)}</div></div><div style="text-align:right"><b>${R(x.tot)}</b><br><span class="chip ${s}">${s[0].toUpperCase()+s.slice(1)}</span></div></div>`}).join(""):`<p class="m2">No saved invoices yet. They appear here when you download or share one.</p>`}</div>`;
+}
+function newInv(){resetInv();scr("#edit")}
+let dT,dA=false;
+function wireInv(){
+  $("#pd").onclick=()=>{$("#st").value=$("#st").value==="paid"?"unpaid":"paid";saveInv();preview();toast($("#st").value==="paid"?"Marked as paid":"Marked as unpaid")};
+  $("#dp").onclick=()=>{const v=saveInv();openInv(v.id,true)};
+  $("#sv2").onclick=()=>{saveInv();toast("Invoice saved")};
+  $("#il2").onclick=()=>{listInv();scr("#il")};
+  const d=$("#dx");
+  if(d)d.onclick=e=>{
+    if(!dA){dA=true;e.target.textContent="Tap again to delete";clearTimeout(dT);dT=setTimeout(()=>{dA=false;if(e.target.isConnected)e.target.textContent="Delete"},3000);return}
+    dA=false;clearTimeout(dT);
+    const r=B.list.find(x=>x.id===B.cur);r.invs=(r.invs||[]).filter(x=>x.id!==S.cur);persist();newInv();toast("Invoice deleted");
+  };
+}
+$("#ib").onclick=()=>{listInv();scr("#il")};
+$("#nw").onclick=newInv;
+$("#il").onclick=e=>{
+  const o=e.target.closest("[data-o]");if(o){openInv(o.dataset.o);return}
+  if(e.target.id==="ni")newInv();
+  if(e.target.id==="lb")scr("#edit");
+};
+initB();
+$("#go").onclick=preview;
+</script>
+</body>
+</html>
