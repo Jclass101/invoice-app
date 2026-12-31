@@ -40,6 +40,12 @@ details .f{margin-top:8px}.f>div{margin-bottom:10px}
 .cr{display:flex;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line)}.m2{color:var(--mute);font-size:13px}.rm{color:var(--warn)}
 .paper .sb{display:flex;justify-content:space-between;padding:3px 4px;color:#5B6B78}
 .lr{display:grid;grid-template-columns:1fr 84px auto 44px;gap:6px;align-items:center;margin-bottom:8px}.chk{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute);margin:0}.chk input{width:20px;height:20px;min-height:0}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.top b{font-size:18px}
+.ham{width:44px;height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-size:22px;cursor:pointer}
+#dr{position:fixed;inset:0;z-index:20}.dbg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.dp{position:absolute;left:0;top:0;bottom:0;width:260px;max-width:80%;background:var(--card);padding:calc(20px + env(safe-area-inset-top,0px)) 16px 16px;display:flex;flex-direction:column;gap:6px}
+.dp button{text-align:left;background:none;border:0;color:var(--ink);font:inherit;font-size:17px;padding:12px;border-radius:10px;min-height:48px;cursor:pointer}
+.chip.draft{background:#EEF1F4;color:#5B6B78}
 .hide{display:none}
 .paper{background:#fff;color:#14202B;border-radius:6px;padding:20px;border:1px solid var(--line);font-size:14px}
 .paper .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:2px solid #0B8FAE;padding-bottom:12px;margin-bottom:12px}
@@ -59,11 +65,15 @@ details .f{margin-top:8px}.f>div{margin-bottom:10px}
 <body>
 <div class="wrap">
 
-<div id="edit">
-  <div class="card"><label for="bs">Business</label><select id="bs" aria-label="Business"></select><div class="row" style="margin-top:6px"><button class="link" id="ib" type="button">Saved invoices</button><button class="link" id="nw" type="button">New invoice</button></div><details><summary>WhatsApp message</summary><textarea id="wm" rows="4" style="margin-top:8px"></textarea><p class="m2">Use {client}, {no}, {total}, {due} and {business}. Each business keeps its own wording.</p></details><button class="link rm" id="rb" type="button">Remove this business</button></div>
+<div class="top"><button class="ham" id="mn" type="button" aria-label="Menu">☰</button><b id="ttl">Invoices</b></div>
+<div id="dr" class="hide"><div class="dbg"></div><nav class="dp"><button data-go="home" type="button">Invoices</button><button data-go="se" type="button">Settings</button></nav></div>
+<div id="home"></div>
+<div id="se" class="hide"><h1>Settings</h1><p class="sub">Each business has its own logo, banking details, clients and quick-add lines.</p></div>
+<div id="edit" class="hide">
+  <div class="card"><label for="bs">Business you’re editing</label><select id="bs" aria-label="Business"></select><details><summary>WhatsApp message</summary><textarea id="wm" rows="4" style="margin-top:8px"></textarea><p class="m2">Use {client}, {no}, {total}, {due} and {business}. Each business keeps its own wording.</p></details><button class="link rm" id="rb" type="button">Remove this business</button></div>
   <div class="card hide" id="nb"><label for="nn">Business name</label><input id="nn" placeholder="e.g. Gran’s B&amp;B"><label for="nt2" style="margin-top:10px">Start from</label><select id="nt2"><option value="bnb">Guesthouse or B&amp;B</option><option value="craft">Craft or print</option><option value="blank">Blank</option></select><div class="row" style="margin-top:12px"><button class="btn alt" id="nc2" type="button">Cancel</button><button class="btn" id="ng" type="button">Create</button></div></div>
   <h1>New invoice</h1>
-  <p class="sub">Prototype. Nothing is saved or sent yet.</p>
+  <div class="card"><label for="bi">Billing as</label><select id="bi" aria-label="Business billing"></select></div>
 
   <div class="card">
     <div class="brand">
@@ -152,8 +162,8 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 $("#dt").value=iso(0);$("#du").value=iso(7);
 
 function clientSelect(){
-  $("#cs").innerHTML=S.clients.map((c,i)=>`<option value="${i}">${esc(c.n)}${c.x?` (${c.x}% off)`:""}</option>`).join("")+`<option value="new">New client…</option>`;
-  if(S.sel!=="new"&&!S.clients[S.sel])S.sel=S.clients.length?"0":"new";
+  $("#cs").innerHTML=`<option value="">Select a client…</option>`+S.clients.map((c,i)=>`<option value="${i}">${esc(c.n)}${c.x?` (${c.x}% off)`:""}</option>`).join("")+`<option value="new">New client…</option>`;
+  if(S.sel!=="new"&&S.sel!==""&&!S.clients[S.sel])S.sel="";
   $("#cs").value=S.sel;$("#nc").classList.toggle("hide",S.sel!=="new");total();
 }
 $("#cs").onchange=e=>{S.lockPc=null;S.sel=e.target.value;$("#nc").classList.toggle("hide",S.sel!=="new");total()};
@@ -218,9 +228,9 @@ function preview(){
     <div class="pay"><b>Pay by EFT</b><br>${bank||"Add your banking details on the previous screen."}<br>Reference: ${esc(no)}</div>
     ${$("#nt").value?`<p class="m">${esc($("#nt").value)}</p>`:""}
   </div>
-  <button class="btn" id="pdf" type="button" style="width:100%;margin-top:12px">Download PDF</button><div class="row" style="margin-top:10px"><button class="btn alt" id="back" type="button">Back to edit</button><button class="btn alt" id="send" type="button">Share PDF</button></div><button class="btn alt" id="wc" type="button" style="width:100%;margin-top:10px">Open client’s WhatsApp chat</button><div class="row" style="margin-top:10px"><button class="btn alt" id="pd" type="button">${$("#st").value==="paid"?"Mark as unpaid":"Mark as paid"}</button><button class="btn alt" id="dp" type="button">Duplicate</button></div><div class="row"><button class="link" id="sv2" type="button">Save without sending</button><button class="link" id="il2" type="button">All invoices</button>${S.cur?`<button class="link rm" id="dx" type="button">Delete</button>`:""}</div>`;
-  $("#edit").classList.add("hide");$("#pv").classList.remove("hide");$(".bar").classList.add("hide");window.scrollTo(0,0);
-  $("#back").onclick=()=>{$("#pv").classList.add("hide");$("#edit").classList.remove("hide");$(".bar").classList.remove("hide")};
+  <button class="btn" id="pdf" type="button" style="width:100%;margin-top:12px">Download PDF</button><div class="row" style="margin-top:10px"><button class="btn alt" id="back" type="button">Back to edit</button><button class="btn alt" id="send" type="button">Share PDF</button></div><button class="btn alt" id="wc" type="button" style="width:100%;margin-top:10px">Open client’s WhatsApp chat</button><div class="row" style="margin-top:10px"><button class="btn alt" id="pd" type="button">${$("#st").value==="paid"?"Mark as unpaid":"Mark as paid"}</button><button class="btn alt" id="dp" type="button">Duplicate</button></div><div class="row"><button class="link" id="sv2" type="button">Save as draft</button><button class="link" id="il2" type="button">All invoices</button>${S.cur?`<button class="link rm" id="dx" type="button">Delete</button>`:""}</div>`;
+  scr("#pv");
+  $("#back").onclick=()=>scr("#edit");
   $("#pdf").onclick=makePDF;
   $("#send").onclick=()=>sendWA();$("#wc").onclick=()=>sendWA(true);wireInv();
 }
@@ -230,7 +240,7 @@ function manage(){
   const rows=S.clients.length?S.clients.map((k,i)=>`<div class="cr"><div style="flex:1;min-width:0"><b>${esc(k.n)}</b><div class="m2">${esc(k.w||"No number")}${k.x?` · ${k.x}% discount`:""}</div></div><button class="link" data-e="${i}" type="button">Edit</button><button class="link rm" data-d="${i}" type="button">Remove</button></div>`).join(""):`<p class="m2">No clients yet. Add your first one above.</p>`;
   $("#cm").innerHTML=`<h1>Clients</h1><p class="sub">Add, edit or remove clients and give regulars a standing discount.</p><div class="card"><h2>${ed>=0?"Edit client":"Add client"}</h2><div class="row"><div><label>Name</label><input id="mn" value="${esc(c.n)}"></div><div><label>WhatsApp number</label><input id="mw" inputmode="tel" value="${esc(c.w)}"></div></div><div style="margin-top:10px"><label>Discount (%)</label><input id="mx" inputmode="numeric" value="${c.x||""}" placeholder="0"></div><div class="row" style="margin-top:12px">${ed>=0?`<button class="btn alt" id="mcx" type="button">Cancel</button>`:""}<button class="btn" id="ms" type="button">${ed>=0?"Save changes":"Add client"}</button></div></div><div class="card"><h2>Saved clients (${S.clients.length})</h2>${rows}</div><button class="btn" id="mb" type="button" style="width:100%">Done</button>`;
 }
-$("#mc").onclick=()=>{ed=-1;manage();$("#edit").classList.add("hide");$("#cm").classList.remove("hide");$(".bar").classList.add("hide");window.scrollTo(0,0)};
+$("#mc").onclick=()=>{ed=-1;manage();scr("#cm")};
 $("#cm").onclick=e=>{
   const t=e.target;
   if(t.dataset.e!==undefined){ed=+t.dataset.e;manage();window.scrollTo(0,0);return}
@@ -238,7 +248,7 @@ $("#cm").onclick=e=>{
     const i=+t.dataset.d;
     if(rmI===i){
       S.clients.splice(i,1);saveC();ed=-1;rmI=-1;
-      if(S.sel!=="new"){if(+S.sel===i)S.sel="0";else if(+S.sel>i)S.sel=String(+S.sel-1)}
+      if(S.sel!=="new"&&S.sel!==""){if(+S.sel===i)S.sel="0";else if(+S.sel>i)S.sel=String(+S.sel-1)}
       manage();toast("Client removed");
     }else{rmI=i;t.textContent="Tap again";clearTimeout(rmT);rmT=setTimeout(()=>{rmI=-1;if(t.isConnected)t.textContent="Remove"},3000)}
     return;
@@ -250,7 +260,7 @@ $("#cm").onclick=e=>{
     saveC();ed=-1;manage();toast("Client saved");return;
   }
   if(t.id==="mcx"){ed=-1;manage();return}
-  if(t.id==="mb"){$("#cm").classList.add("hide");$("#edit").classList.remove("hide");$(".bar").classList.remove("hide");clientSelect()}
+  if(t.id==="mb"){scr("#edit");clientSelect()}
 };
 function buildPDF(){
   chk();
@@ -290,14 +300,14 @@ function buildPDF(){
   t("Pay by EFT",L+4,y+7,11,true);bl.forEach((l,n)=>t(l,L+4,y+13+n*5.5,10,false,ink));
   y+=bh+8;
   const nt=$("#nt").value.trim();if(nt)doc.splitTextToSize(nt,RR-L).forEach((l,n)=>t(l,L,y+n*5,10,false,mute));
-  saveInv();return{doc,name:(no+(c.n?" "+c.n:"")).replace(/[^\w-]+/g,"_")+".pdf"};
+  saveInv(true);return{doc,name:(no+(c.n?" "+c.n:"")).replace(/[^\w-]+/g,"_")+".pdf"};
 }
 async function makePDF(){
   if(!window.jspdf){toast("The PDF tool did not load. Check your connection.");return}
   let r;try{r=buildPDF()}catch(e){toast("Could not build the PDF");return}
   let dl=null;try{dl=window.claude?await window.claude.use("downloads"):null}catch(e){}
-  if(dl){try{await dl.save({filename:r.name,data:r.doc.output("blob")});newInv();toast("PDF saved. Ready for the next invoice")}catch(e){if(!e||e.code!=="declined")toast("Could not save the PDF")}}
-  else{r.doc.save(r.name);newInv();toast("PDF saved. Ready for the next invoice")}
+  if(dl){try{await dl.save({filename:r.name,data:r.doc.output("blob")});finish();toast("PDF saved")}catch(e){if(!e||e.code!=="declined")toast("Could not save the PDF")}}
+  else{r.doc.save(r.name);finish();toast("PDF saved")}
 }
 function renderSp(){
   $("#sp").innerHTML=S.lines.map((l,i)=>`<div class="lr"><input data-i="${i}" data-f="n" value="${esc(l.n)}" placeholder="Line name" aria-label="Line name"><input inputmode="numeric" data-i="${i}" data-f="p" value="${l.p||""}" placeholder="R" aria-label="Price"><label class="chk"><input type="checkbox" data-i="${i}" data-f="a"${l.a?" checked":""}>Auto-add</label><button class="x" type="button" data-lx="${i}" aria-label="Remove line">×</button></div>`).join("")+`<button class="link" id="al" type="button">Add a line</button>`;
@@ -326,11 +336,11 @@ async function sendWA(chat){
   const msg=($("#wm").value||MSG.craft).replace(/\{(\w+)\}/g,(m,t)=>{const o={client:c.n||"there",no:no,total:R(k.tot),due:fd($("#du").value),business:biz};return t in o?o[t]:m});
   if(!chat)try{
     const f=new File([r.doc.output("blob")],r.name,{type:"application/pdf"});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg,title:r.name});newInv();toast("Shared. Ready for the next invoice");return}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg,title:r.name});finish();toast("Shared");return}
   }catch(e){if(e&&e.name==="AbortError")return}
   let n=(c.w||"").replace(/\D/g,"");
   if(n[0]==="0")n="27"+n.slice(1);
-  if(!window.claude){r.doc.save(r.name);const w=window.open("https://wa.me/"+n+"?text="+encodeURIComponent(msg),"_blank");if(w){newInv();toast("PDF saved. Attach it in the chat.");return}}
+  if(!window.claude){r.doc.save(r.name);const w=window.open("https://wa.me/"+n+"?text="+encodeURIComponent(msg),"_blank");if(w){finish();toast("PDF saved. Attach it in the chat.");return}}
   const ok=window.claude?await savePDF(r):true;
   const old=$("#wa");if(old)old.remove();
   $("#pv").insertAdjacentHTML("beforeend",`<div class="card" id="wa" style="margin-top:12px"><p class="m2" style="margin:0 0 10px">${ok?"PDF saved. Tap below to open the chat, then attach the PDF.":"Could not save the PDF. Try Download PDF first."}</p>${ok?`<a class="btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}">Open WhatsApp</a>`:""}</div>`);
@@ -348,7 +358,7 @@ function snap(){
   r.name=$("#bn").value;r.logo=S.logo;r.lw=S.lw||0;r.lh=S.lh||0;r.bk=$("#bk").value;r.ah=$("#ah").value;r.an=$("#an").value;r.bc=$("#bc").value;r.no=$("#no").value;r.msg=$("#wm").value;r.clients=S.clients;r.lines=S.lines;
 }
 function persist(){if(!B)return;snap();try{localStorage.setItem("biz",JSON.stringify(B))}catch(e){}}
-function selB(){$("#bs").innerHTML=B.list.map(b=>`<option value="${b.id}">${esc(b.name||"Unnamed")}</option>`).join("")+`<option value="new">Add a business…</option>`;$("#bs").value=B.cur}
+function selB(){const h=B.list.map(b=>`<option value="${b.id}">${esc(b.name||"Unnamed")}</option>`).join("");$("#bs").innerHTML=h+`<option value="new">Add a business…</option>`;$("#bi").innerHTML=h;$("#bs").value=B.cur;$("#bi").value=B.cur}
 function applyB(){
   const r=B.list.find(x=>x.id===B.cur);
   $("#bn").value=r.name;$("#bk").value=r.bk;$("#ah").value=r.ah;$("#an").value=r.an;$("#bc").value=r.bc;$("#no").value=r.no;$("#wm").value=r.msg||MSG.craft;
@@ -362,6 +372,7 @@ $("#bs").onchange=e=>{
   if(v==="new"){$("#nb").classList.remove("hide");$("#bs").value=B.cur;return}
   B.cur=v;applyB();persist();toast("Switched to "+(B.list.find(x=>x.id===v).name||"business"));
 };
+$("#bi").onchange=$("#bs").onchange;
 $("#nc2").onclick=()=>$("#nb").classList.add("hide");
 $("#ng").onclick=()=>{
   const n=$("#nn").value.trim();if(!n){toast("Enter a business name");return}
@@ -375,7 +386,7 @@ $("#rb").onclick=e=>{
   B.list=B.list.filter(x=>x.id!==B.cur);B.cur=B.list[0].id;applyB();persist();toast("Business removed");
 };
 document.addEventListener("input",e=>{
-  if(e.target.id==="bn"){const o=$("#bs").selectedOptions[0];if(o&&$("#bs").value!=="new")o.textContent=e.target.value||"Unnamed"}
+  if(e.target.id==="bn"){const o=$("#bs").selectedOptions[0],o2=$("#bi").selectedOptions[0];if(o&&$("#bs").value!=="new"){o.textContent=e.target.value||"Unnamed";if(o2)o2.textContent=o.textContent}}
   clearTimeout(sT);sT=setTimeout(persist,400);
 });
 function initB(){
@@ -388,27 +399,27 @@ function initB(){
   }
   if(!B.list.find(x=>x.id===B.cur))B.cur=B.list[0].id;
   applyB();persist();
-  const a=$("#wa a");if(a)a.onclick=()=>setTimeout(newInv,600);
+  const a=$("#wa a");if(a)a.onclick=()=>setTimeout(finish,600);
 }
 const incr=n=>{const m=String(n).match(/^(.*?)(\d+)$/);return m?m[1]+String(+m[2]+1).padStart(m[2].length,"0"):n+"-2"};
 const effSt=()=>{const s=$("#st").value,d=$("#du").value;return s==="unpaid"&&d&&d<iso(0)?"overdue":s};
-const invSt=x=>x.st==="paid"?"paid":(x.due&&x.due<iso(0)?"overdue":"unpaid");
-function scr(id){["#edit","#pv","#cm","#il"].forEach(s=>$(s).classList.add("hide"));$(id).classList.remove("hide");$(".bar").classList.toggle("hide",id!=="#edit");window.scrollTo(0,0)}
+const invSt=x=>x.st==="paid"?"paid":x.sent===false?"draft":(x.due&&x.due<iso(0)?"overdue":"unpaid");
+function scr(id){["#home","#se","#edit","#pv","#cm"].forEach(s=>$(s).classList.add("hide"));$(id).classList.remove("hide");$(".bar").classList.toggle("hide",id!=="#edit");$("#dr").classList.add("hide");$("#ttl").textContent=({"#home":"Invoices","#se":"Settings","#cm":"Clients"})[id]||"Invoice";if(id==="#home")renderHome();window.scrollTo(0,0)}
 function setH(){$("#edit h1").textContent=S.cur?"Invoice "+$("#no").value:"New invoice"}
 function resetInv(){
   const r=B.list.find(x=>x.id===B.cur);
-  S.cur=null;S.lockPc=null;S.sel="0";
+  S.cur=null;S.lockPc=null;S.sel="";
   $("#nt").value="";$("#st").value="unpaid";$("#dt").value=iso(0);$("#du").value=iso(7);$("#cn").value="";$("#cw").value="";$("#sv").checked=false;
   if(r&&r.last)$("#no").value=incr(r.last);
   S.items=S.lines.filter(l=>l.a&&l.n).map(l=>({d:l.n,q:1,p:l.p}));if(!S.items.length)S.items=[{d:"",q:1,p:0}];
   clientSelect();renderItems();setH();
 }
-function saveInv(){
+function saveInv(sent){
   const r=B.list.find(x=>x.id===B.cur);r.invs=r.invs||[];
   const c=client(),k=calc(),no=$("#no").value||"INV";
-  const rec={id:S.cur||("i"+Date.now().toString(36)),no,date:$("#dt").value,due:$("#du").value,st:$("#st").value,c:{n:c.n,w:c.w},pc:k.pc,items:S.items.filter(i=>i.p>0&&i.q>0).map(i=>({d:i.d,q:i.q,p:i.p})),note:$("#nt").value,sub:k.sub,d:k.d,tot:k.tot,t:Date.now()};
+  const rec={id:S.cur||("i"+Date.now().toString(36)),no,date:$("#dt").value,due:$("#du").value,st:$("#st").value,c:{n:c.n,w:c.w},pc:k.pc,items:S.items.filter(i=>i.p>0&&i.q>0).map(i=>({d:i.d,q:i.q,p:i.p})),note:$("#nt").value,sub:k.sub,d:k.d,tot:k.tot,t:Date.now(),sent:!!sent};
   const i=r.invs.findIndex(x=>x.id===rec.id);
-  if(i>=0){rec.t=r.invs[i].t;r.invs[i]=rec}else{r.invs.push(rec);r.last=no}
+  if(i>=0){rec.t=r.invs[i].t;rec.sent=!!sent||r.invs[i].sent!==false;r.invs[i]=rec}else{r.invs.push(rec);r.last=no}
   S.cur=rec.id;persist();setH();return rec;
 }
 function openInv(id,dup){
@@ -421,7 +432,7 @@ function openInv(id,dup){
   else{S.sel="new";$("#cn").value=v.c.n;$("#cw").value=v.c.w;S.lockPc=v.pc}
   if(!dup){S.cur=v.id;$("#no").value=v.no;$("#dt").value=v.date;$("#du").value=v.due;$("#st").value=v.st}
   clientSelect();renderItems();setH();
-  if(dup){scr("#edit");toast("Copied. Change what you need.")}else preview();
+  if(dup){scr("#edit");toast("Copied. Change what you need.")}else if(v.sent===false)scr("#edit");else preview();
 }
 function listInv(){
   const r=B.list.find(x=>x.id===B.cur),v=(r.invs||[]).slice().sort((a,b)=>b.t-a.t);
@@ -436,25 +447,34 @@ function chk(){
 }
 let dT,dA=false;
 function wireInv(){
-  $("#pd").onclick=()=>{$("#st").value=$("#st").value==="paid"?"unpaid":"paid";saveInv();preview();toast($("#st").value==="paid"?"Marked as paid":"Marked as unpaid")};
+  $("#pd").onclick=()=>{$("#st").value=$("#st").value==="paid"?"unpaid":"paid";saveInv(true);preview();toast($("#st").value==="paid"?"Marked as paid":"Marked as unpaid")};
   $("#dp").onclick=()=>{const v=saveInv();openInv(v.id,true)};
-  $("#sv2").onclick=()=>{saveInv();newInv();toast("Invoice saved. Ready for the next one")};
-  $("#il2").onclick=()=>{listInv();scr("#il")};
+  $("#sv2").onclick=()=>{saveInv();finish();toast("Saved as a draft")};
+  $("#il2").onclick=()=>scr("#home");
   const d=$("#dx");
   if(d)d.onclick=e=>{
     if(!dA){dA=true;e.target.textContent="Tap again to delete";clearTimeout(dT);dT=setTimeout(()=>{dA=false;if(e.target.isConnected)e.target.textContent="Delete"},3000);return}
     dA=false;clearTimeout(dT);
-    const r=B.list.find(x=>x.id===B.cur);r.invs=(r.invs||[]).filter(x=>x.id!==S.cur);persist();newInv();toast("Invoice deleted");
+    const r=B.list.find(x=>x.id===B.cur);r.invs=(r.invs||[]).filter(x=>x.id!==S.cur);persist();finish();toast("Invoice deleted");
   };
 }
-$("#ib").onclick=()=>{listInv();scr("#il")};
-$("#nw").onclick=newInv;
-$("#il").onclick=e=>{
-  const o=e.target.closest("[data-o]");if(o){openInv(o.dataset.o);return}
+const finish=()=>{resetInv();scr("#home")};
+function openAny(bid,id){if(bid!==B.cur){persist();B.cur=bid;applyB()}openInv(id)}
+function leave(){persist();const v=id=>!$(id).classList.contains("hide");if((v("#edit")||v("#pv"))&&client().n)saveInv()}
+function renderHome(){
+  const all=[];B.list.forEach(b=>(b.invs||[]).forEach(x=>all.push({b,x})));
+  all.sort((p,q)=>q.x.t-p.x.t);
+  const owed=all.filter(o=>o.x.sent!==false&&o.x.st!=="paid").reduce((a,o)=>a+o.x.tot,0),od=all.filter(o=>invSt(o.x)==="overdue").length,multi=B.list.length>1;
+  $("#home").innerHTML=`<button class="btn" id="ni" type="button" style="width:100%">New invoice</button><p class="sub" style="margin:12px 0">${owed?`Still owed ${R(owed)}${od?` · ${od} overdue`:""}`:"Nothing owed right now"}</p><div class="card">${all.length?all.map(o=>{const s=invSt(o.x);return `<div class="cr" data-b="${o.b.id}" data-o="${o.x.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(o.x.no)} · ${esc(o.x.c.n||"No client")}</b><div class="m2">${multi?esc(o.b.name||"")+" · ":""}${fd(o.x.date)}</div></div><div style="text-align:right"><b>${R(o.x.tot)}</b><br><span class="chip ${s}">${s[0].toUpperCase()+s.slice(1)}</span></div></div>`}).join(""):`<p class="m2">No invoices yet. Tap New invoice to start.</p>`}</div>`;
+}
+$("#home").onclick=e=>{
+  const o=e.target.closest("[data-o]");if(o){openAny(o.dataset.b,o.dataset.o);return}
   if(e.target.id==="ni")newInv();
-  if(e.target.id==="lb")scr("#edit");
 };
-initB();
+$("#mn").onclick=()=>$("#dr").classList.toggle("hide");
+$("#dr").onclick=e=>{const g=e.target.dataset.go;if(g){leave();scr(g==="home"?"#home":"#se")}else if(e.target.classList.contains("dbg"))$("#dr").classList.add("hide")};
+(()=>{const sd=document.createElement("div");sd.className="card";sd.appendChild($("#sp").closest("details"));[$("#bs").closest(".card"),$("#nb"),$("#bn").closest(".card"),sd].forEach(el=>$("#se").appendChild(el))})();
+initB();scr("#home");
 $("#go").onclick=preview;
 </script>
 </body>
