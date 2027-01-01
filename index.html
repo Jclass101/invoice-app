@@ -46,6 +46,11 @@ details .f{margin-top:8px}.f>div{margin-bottom:10px}
 .dp{position:absolute;left:0;top:0;bottom:0;width:260px;max-width:80%;background:var(--card);padding:calc(20px + env(safe-area-inset-top,0px)) 16px 16px;display:flex;flex-direction:column;gap:6px}
 .dp button{text-align:left;background:none;border:0;color:var(--ink);font:inherit;font-size:17px;padding:12px;border-radius:10px;min-height:48px;cursor:pointer}
 .chip.draft{background:#EEF1F4;color:#5B6B78}
+.brand{flex-direction:column;align-items:stretch}.brand .logo{width:100%;height:96px}.brand>div{display:flex;flex-direction:column}#up{order:-1;align-self:flex-start}
+.err{background:#FBE4EC;color:#A31A4A;border:1px solid #F3B4C8;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}.bad{border-color:var(--warn)!important;outline:2px solid var(--warn)}
+#md{position:fixed;inset:0;z-index:30;display:grid;place-items:center}#md.hide{display:none}.mb{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(92%,340px)}.mb p{margin:0 0 14px}#mbtn{display:flex;gap:10px}#mbtn .btn{flex:1}
+.ac{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+#lg{position:fixed;inset:0;z-index:40;background:var(--paper);overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 24px}#lg.hide{display:none}#lg .in2{max-width:420px;margin:8vh auto 0}#toast{z-index:50}
 .hide{display:none}
 .paper{background:#fff;color:#14202B;border-radius:6px;padding:20px;border:1px solid var(--line);font-size:14px}
 .paper .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:2px solid #0B8FAE;padding-bottom:12px;margin-bottom:12px}
@@ -65,15 +70,18 @@ details .f{margin-top:8px}.f>div{margin-bottom:10px}
 <body>
 <div class="wrap">
 
-<div class="top"><button class="ham" id="mn" type="button" aria-label="Menu">☰</button><b id="ttl">Invoices</b></div>
-<div id="dr" class="hide"><div class="dbg"></div><nav class="dp"><button data-go="home" type="button">Invoices</button><button data-go="se" type="button">Settings</button></nav></div>
+<div class="top"><button class="ham hide" id="bb" type="button" aria-label="Back">←</button><button class="ham" id="mnu" type="button" aria-label="Menu">☰</button><b id="ttl">Invoices</b></div>
+<div id="dr" class="hide"><div class="dbg"></div><nav class="dp"><button data-go="home" type="button">Invoices</button><button data-go="se" type="button">Settings</button><div class="m2" id="ue" style="padding:12px"></div><button data-go="out" type="button">Sign out</button></nav></div>
+<div id="lg" class="hide"><div class="in2"><h1 id="lgt">Sign in</h1><p class="sub" id="lgs">Sign in to see your invoices on any device.</p><div class="card"><div id="lew"><label for="le">Email</label><input id="le" type="email" autocomplete="email" inputmode="email"></div><label for="lp" id="lpl" style="margin-top:10px">Password</label><input id="lp" type="password" autocomplete="current-password"><div id="lm" class="err hide" style="margin-top:12px"></div><button class="btn" id="lgo" type="button" style="width:100%;margin-top:12px">Sign in</button><button class="link" id="lsw" type="button">Create an account</button><button class="link" id="lfp" type="button">Forgot your password?</button></div></div></div>
+<div id="md" class="hide"><div class="dbg"></div><div class="mb"><p id="mt"></p><div id="mbtn"></div></div></div>
 <div id="home"></div>
 <div id="se" class="hide"><h1>Settings</h1><p class="sub">Each business has its own logo, banking details, clients and quick-add lines.</p></div>
 <div id="edit" class="hide">
   <div class="card"><label for="bs">Business you’re editing</label><select id="bs" aria-label="Business"></select><details><summary>WhatsApp message</summary><textarea id="wm" rows="4" style="margin-top:8px"></textarea><p class="m2">Use {client}, {no}, {total}, {due} and {business}. Each business keeps its own wording.</p></details><button class="link rm" id="rb" type="button">Remove this business</button></div>
   <div class="card hide" id="nb"><label for="nn">Business name</label><input id="nn" placeholder="e.g. Gran’s B&amp;B"><label for="nt2" style="margin-top:10px">Start from</label><select id="nt2"><option value="bnb">Guesthouse or B&amp;B</option><option value="craft">Craft or print</option><option value="blank">Blank</option></select><div class="row" style="margin-top:12px"><button class="btn alt" id="nc2" type="button">Cancel</button><button class="btn" id="ng" type="button">Create</button></div></div>
   <h1>New invoice</h1>
-  <div class="card"><label for="bi">Billing as</label><select id="bi" aria-label="Business billing"></select></div>
+  <div class="card"><label for="bi">Billing as</label><select id="bi" aria-label="Business billing"></select><label for="ac" style="margin-top:10px">Bank account on the invoice</label><select id="ac" aria-label="Bank account"></select></div>
+  <div id="er" class="err hide"></div>
 
   <div class="card">
     <div class="brand">
@@ -84,21 +92,14 @@ details .f{margin-top:8px}.f>div{margin-bottom:10px}
         <input type="file" id="file" accept="image/*" class="hide">
       </div>
     </div>
-    <details>
-      <summary>Banking details for EFT</summary>
-      <div class="f">
-        <div><label>Bank</label><input id="bk" placeholder="e.g. FNB"></div>
-        <div><label>Account holder</label><input id="ah"></div>
-        <div class="row"><div><label>Account number</label><input id="an" inputmode="numeric"></div><div><label>Branch code</label><input id="bc" inputmode="numeric"></div></div>
-      </div>
-    </details>
+    <div id="ba"></div>
   </div>
 
   <div class="card">
     <h2>Invoice details</h2>
     <div class="row">
       <div><label>Invoice number</label><input id="no" value="INV-0001"></div>
-      <div><label>Status</label><select id="st"><option value="unpaid">Unpaid</option><option value="paid">Paid</option><option value="overdue">Overdue</option></select></div>
+      <div class="hide"><label>Status</label><select id="st"><option value="unpaid">Unpaid</option><option value="paid">Paid</option><option value="overdue">Overdue</option></select></div>
     </div>
     <div class="row" style="margin-top:10px">
       <div><label>Date</label><input type="date" id="dt"></div>
@@ -108,7 +109,7 @@ details .f{margin-top:8px}.f>div{margin-bottom:10px}
 
   <div class="card">
     <h2>Client</h2>
-    <select id="cs" aria-label="Client"></select>
+    <input id="cq" placeholder="Search clients" aria-label="Search clients" style="margin-bottom:8px"><select id="cs" aria-label="Client"></select>
     <button class="link" id="mc" type="button">Manage clients</button>
     <div id="nc" class="hide" style="margin-top:10px">
       <div class="row">
@@ -142,9 +143,11 @@ details .f{margin-top:8px}.f>div{margin-bottom:10px}
   <div class="tot"><small>Total</small><b id="tt">R0</b><small id="ds"></small></div>
   <button class="btn" id="go" type="button">Preview invoice</button>
 </div></div>
+<div class="bar hide" id="sbar"><div class="in"><button class="btn alt" id="sd" type="button">Discard</button><button class="btn" id="ss" type="button" style="flex:1">Save changes</button></div></div>
 <div id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.109.0"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -162,7 +165,8 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 $("#dt").value=iso(0);$("#du").value=iso(7);
 
 function clientSelect(){
-  $("#cs").innerHTML=`<option value="">Select a client…</option>`+S.clients.map((c,i)=>`<option value="${i}">${esc(c.n)}${c.x?` (${c.x}% off)`:""}</option>`).join("")+`<option value="new">New client…</option>`;
+  const q=($("#cq").value||"").trim().toLowerCase();
+  $("#cs").innerHTML=`<option value="">Select a client…</option>`+S.clients.map((c,i)=>(q&&!c.n.toLowerCase().includes(q)&&String(i)!==S.sel)?"":`<option value="${i}">${esc(c.n)}${c.x?` (${c.x}% off)`:""}</option>`).join("")+`<option value="new">New client…</option>`;
   if(S.sel!=="new"&&S.sel!==""&&!S.clients[S.sel])S.sel="";
   $("#cs").value=S.sel;$("#nc").classList.toggle("hide",S.sel!=="new");total();
 }
@@ -200,7 +204,7 @@ $("#up").onclick=()=>$("#file").click();
 $("#file").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();
-  r.onload=()=>{const im=new Image();im.onload=()=>{const mx=400,s=Math.min(1,mx/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s),cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(im,0,0,w,h);S.logo=cv.toDataURL("image/png");S.lw=w;S.lh=h;persist();$("#logo").innerHTML=`<img alt="Logo" src="${S.logo}">`};im.onerror=()=>toast("Could not read that image");im.src=r.result};
+  r.onload=()=>{const im=new Image();im.onload=()=>{const mx=400,s=Math.min(1,mx/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s),cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(im,0,0,w,h);S.logo=cv.toDataURL("image/png");S.lw=w;S.lh=h;dirt();$("#logo").innerHTML=`<img alt="Logo" src="${S.logo}">`};im.onerror=()=>toast("Could not read that image");im.src=r.result};
   r.readAsDataURL(f);
 };
 
@@ -215,7 +219,7 @@ function preview(){
   const items=S.items.filter(i=>i.p>0&&i.q>0);
   const k=calc();
   const st=effSt(),no=$("#no").value||"INV";
-  const bank=[$("#bk").value,$("#ah").value,$("#an").value&&("Acc "+$("#an").value),$("#bc").value&&("Branch "+$("#bc").value)].filter(Boolean).map(esc).join(" · ");
+  const ba=acct()||{},bank=[ba.bank,ba.holder,ba.an&&("Acc "+ba.an),ba.bc&&("Branch "+ba.bc)].filter(Boolean).map(esc).join(" · ");
   $("#pv").innerHTML=`<h1>Preview</h1><p class="sub">This is roughly what the client will receive.</p>
   <div class="paper">
     <div class="top"><div><h3>${esc($("#bn").value||"Business")}</h3><div class="m">Invoice ${esc(no)}</div><span class="chip ${st}">${st[0].toUpperCase()+st.slice(1)}</span></div>${S.logo?`<img alt="Logo" src="${S.logo}">`:""}</div>
@@ -228,16 +232,16 @@ function preview(){
     <div class="pay"><b>Pay by EFT</b><br>${bank||"Add your banking details on the previous screen."}<br>Reference: ${esc(no)}</div>
     ${$("#nt").value?`<p class="m">${esc($("#nt").value)}</p>`:""}
   </div>
-  <button class="btn" id="pdf" type="button" style="width:100%;margin-top:12px">Download PDF</button><div class="row" style="margin-top:10px"><button class="btn alt" id="back" type="button">Back to edit</button><button class="btn alt" id="send" type="button">Share PDF</button></div><button class="btn alt" id="wc" type="button" style="width:100%;margin-top:10px">Open client’s WhatsApp chat</button><div class="row" style="margin-top:10px"><button class="btn alt" id="pd" type="button">${$("#st").value==="paid"?"Mark as unpaid":"Mark as paid"}</button><button class="btn alt" id="dp" type="button">Duplicate</button></div><div class="row"><button class="link" id="sv2" type="button">Save as draft</button><button class="link" id="il2" type="button">All invoices</button>${S.cur?`<button class="link rm" id="dx" type="button">Delete</button>`:""}</div>`;
+  <button class="btn" id="pdf" type="button" style="width:100%;margin-top:12px">Download PDF</button><div class="row" style="margin-top:10px">${locked()?"":`<button class="btn alt" id="back" type="button">Back to edit</button>`}<button class="btn alt" id="send" type="button">Share PDF</button></div><button class="btn alt" id="wc" type="button" style="width:100%;margin-top:10px">Open client’s WhatsApp chat</button>${isSent()?`<div class="row" style="margin-top:10px"><select id="pd" aria-label="Status"><option value="unpaid">Unpaid</option><option value="paid">Paid</option><option value="overdue">Overdue</option></select><button class="btn alt" id="dp" type="button">Duplicate</button></div>`:""}<div class="row">${isSent()?"":`<button class="link" id="sv2" type="button">Save as draft</button>`}<button class="link" id="il2" type="button">All invoices</button>${S.cur?`<button class="link rm" id="dx" type="button">Delete</button>`:""}</div>`;
   scr("#pv");
-  $("#back").onclick=()=>scr("#edit");
+  const bk=$("#back");if(bk)bk.onclick=()=>scr("#edit");
   $("#pdf").onclick=makePDF;
   $("#send").onclick=()=>sendWA();$("#wc").onclick=()=>sendWA(true);wireInv();
 }
 let ed=-1,rmI=-1,rmT;
 function manage(){
   const c=ed>=0?S.clients[ed]:{n:"",w:"",x:0};
-  const rows=S.clients.length?S.clients.map((k,i)=>`<div class="cr"><div style="flex:1;min-width:0"><b>${esc(k.n)}</b><div class="m2">${esc(k.w||"No number")}${k.x?` · ${k.x}% discount`:""}</div></div><button class="link" data-e="${i}" type="button">Edit</button><button class="link rm" data-d="${i}" type="button">Remove</button></div>`).join(""):`<p class="m2">No clients yet. Add your first one above.</p>`;
+  const rows=S.clients.length?S.clients.map((k,i)=>`<div class="cr"><div style="flex:1;min-width:0"><b>${esc(k.n)}</b><div class="m2">${esc(k.w||"No number")}${k.x?` · ${k.x}% discount`:""}</div></div><button class="link" data-e="${i}" type="button">Edit</button><button class="link rm" data-d="${i}" type="button">Delete</button></div>`).join(""):`<p class="m2">No clients yet. Add your first one above.</p>`;
   $("#cm").innerHTML=`<h1>Clients</h1><p class="sub">Add, edit or remove clients and give regulars a standing discount.</p><div class="card"><h2>${ed>=0?"Edit client":"Add client"}</h2><div class="row"><div><label>Name</label><input id="mn" value="${esc(c.n)}"></div><div><label>WhatsApp number</label><input id="mw" inputmode="tel" value="${esc(c.w)}"></div></div><div style="margin-top:10px"><label>Discount (%)</label><input id="mx" inputmode="numeric" value="${c.x||""}" placeholder="0"></div><div class="row" style="margin-top:12px">${ed>=0?`<button class="btn alt" id="mcx" type="button">Cancel</button>`:""}<button class="btn" id="ms" type="button">${ed>=0?"Save changes":"Add client"}</button></div></div><div class="card"><h2>Saved clients (${S.clients.length})</h2>${rows}</div><button class="btn" id="mb" type="button" style="width:100%">Done</button>`;
 }
 $("#mc").onclick=()=>{ed=-1;manage();scr("#cm")};
@@ -246,11 +250,11 @@ $("#cm").onclick=e=>{
   if(t.dataset.e!==undefined){ed=+t.dataset.e;manage();window.scrollTo(0,0);return}
   if(t.dataset.d!==undefined){
     const i=+t.dataset.d;
-    if(rmI===i){
-      S.clients.splice(i,1);saveC();ed=-1;rmI=-1;
-      if(S.sel!=="new"&&S.sel!==""){if(+S.sel===i)S.sel="0";else if(+S.sel>i)S.sel=String(+S.sel-1)}
-      manage();toast("Client removed");
-    }else{rmI=i;t.textContent="Tap again";clearTimeout(rmT);rmT=setTimeout(()=>{rmI=-1;if(t.isConnected)t.textContent="Remove"},3000)}
+    ask("Delete "+S.clients[i].n+"? Their invoices stay as they are.","Delete",()=>{
+      DEL.c.push(S.clients[i].id);S.clients.splice(i,1);saveC();ed=-1;
+      if(S.sel!=="new"&&S.sel!==""){if(+S.sel===i)S.sel="";else if(+S.sel>i)S.sel=String(+S.sel-1)}
+      manage();toast("Client deleted");
+    });
     return;
   }
   if(t.id==="ms"){
@@ -292,7 +296,7 @@ function buildPDF(){
   y+=4;
   if(k.d){t("Subtotal",168,y,11,false,mute,"right");t(m(k.sub),RR,y,11,false,mute,"right");y+=6;t("Discount ("+k.pc+"%)",168,y,11,false,mute,"right");t("-"+m(k.d),RR,y,11,false,mute,"right");y+=7}
   t("Total due",168,y,13,true,ink,"right");t(m(k.tot),RR,y,13,true,ink,"right");y+=12;
-  const bl=[$("#bk").value,$("#ah").value,$("#an").value&&"Account number: "+$("#an").value,$("#bc").value&&"Branch code: "+$("#bc").value].filter(Boolean);
+  const ba=acct()||{},bl=[ba.bank,ba.holder,ba.an&&"Account number: "+ba.an,ba.bc&&"Branch code: "+ba.bc].filter(Boolean);
   if(!bl.length)bl.push("Banking details not added yet");
   bl.push("Reference: "+no);
   const bh=12+bl.length*5.5;
@@ -321,8 +325,8 @@ $("#sp").addEventListener("input",e=>{
 });
 $("#sp").addEventListener("click",e=>{
   const t=e.target;
-  if(t.dataset.lx!==undefined){S.lines.splice(+t.dataset.lx,1);renderSp();renderQuick();persist()}
-  else if(t.id==="al"){S.lines.push({n:"",p:0,a:0});renderSp();const a=$("#sp").querySelectorAll('input[data-f="n"]');a[a.length-1].focus()}
+  if(t.dataset.lx!==undefined){S.lines.splice(+t.dataset.lx,1);renderSp();renderQuick();dirt()}
+  else if(t.id==="al"){S.lines.push({n:"",p:0,a:0});dirt();renderSp();const a=$("#sp").querySelectorAll('input[data-f="n"]');a[a.length-1].focus()}
 });
 async function savePDF(r){
   let dl=null;try{dl=window.claude?await window.claude.use("downloads"):null}catch(e){}
@@ -344,6 +348,7 @@ async function sendWA(chat){
   const ok=window.claude?await savePDF(r):true;
   const old=$("#wa");if(old)old.remove();
   $("#pv").insertAdjacentHTML("beforeend",`<div class="card" id="wa" style="margin-top:12px"><p class="m2" style="margin:0 0 10px">${ok?"PDF saved. Tap below to open the chat, then attach the PDF.":"Could not save the PDF. Try Download PDF first."}</p>${ok?`<a class="btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}">Open WhatsApp</a>`:""}</div>`);
+  const wl=$("#wa a");if(wl)wl.onclick=()=>setTimeout(finish,600);
 }
 let B,sT,rbT,rbA=false;
 const MSG={craft:"Hi {client}, here is invoice {no} from {business} for {total}, due {due}. Please use {no} as your EFT reference. Thank you!",bnb:"Hi {client}, thank you for staying with us! Here is invoice {no} from {business} for {total}, due {due}. Please use {no} as your EFT reference."};
@@ -352,72 +357,176 @@ const TPL={
   bnb:()=>({lines:[{n:"Nights",p:0,a:1},{n:"Breakfast",p:0,a:0},{n:"Laundry",p:0,a:0},{n:"Cleaning fee",p:0,a:0}],no:"BB-0001",msg:MSG.bnb}),
   blank:()=>({lines:[],no:"INV-0001",msg:MSG.craft})
 };
-const mk=(name,t)=>({id:"b"+Date.now().toString(36)+Math.floor(Math.random()*1000),name,logo:"",lw:0,lh:0,bk:"",ah:"",an:"",bc:"",clients:[],invs:[],...TPL[t]()});
+const mk=(name,t)=>{const o=TPL[t]();return {id:uid(),name,logo:"",lw:0,lh:0,clients:[],invs:[],accts:[],...o,last:o.no.replace(/\d+$/,m=>"0".repeat(m.length))}};
 function snap(){
   const r=B.list.find(x=>x.id===B.cur);if(!r)return;
-  r.name=$("#bn").value;r.logo=S.logo;r.lw=S.lw||0;r.lh=S.lh||0;r.bk=$("#bk").value;r.ah=$("#ah").value;r.an=$("#an").value;r.bc=$("#bc").value;r.no=$("#no").value;r.msg=$("#wm").value;r.clients=S.clients;r.lines=S.lines;
+  r.name=$("#bn").value;r.no=$("#no").value;r.clients=S.clients;
+  if(S.dirty)return;
+  r.logo=S.logo;r.lw=S.lw||0;r.lh=S.lh||0;r.msg=$("#wm").value;r.accts=JSON.parse(JSON.stringify(S.accts));r.lines=JSON.parse(JSON.stringify(S.lines));
 }
-function persist(){if(!B)return;snap();try{localStorage.setItem("biz",JSON.stringify(B))}catch(e){}}
+function persist(){if(!B)return;snap();qs()}
 function selB(){const h=B.list.map(b=>`<option value="${b.id}">${esc(b.name||"Unnamed")}</option>`).join("");$("#bs").innerHTML=h+`<option value="new">Add a business…</option>`;$("#bi").innerHTML=h;$("#bs").value=B.cur;$("#bi").value=B.cur}
 function applyB(){
   const r=B.list.find(x=>x.id===B.cur);
-  $("#bn").value=r.name;$("#bk").value=r.bk;$("#ah").value=r.ah;$("#an").value=r.an;$("#bc").value=r.bc;$("#no").value=r.no;$("#wm").value=r.msg||MSG.craft;
+  $("#bn").value=r.name;$("#no").value=r.no;$("#wm").value=r.msg||MSG.craft;
   S.logo=r.logo;S.lw=r.lw;S.lh=r.lh;$("#logo").innerHTML=S.logo?`<img alt="Logo" src="${S.logo}">`:"Your logo";
-  S.clients=r.clients;S.lines=r.lines;
-  selB();resetInv();renderSp();renderQuick();
+  S.clients=r.clients;
+  if(!r.accts)r.accts=(r.bk||r.ah||r.an||r.bc)?[{label:"Main account",bank:r.bk||"",holder:r.ah||"",an:r.an||"",bc:r.bc||""}]:[];
+  S.lines=JSON.parse(JSON.stringify(r.lines));S.accts=JSON.parse(JSON.stringify(r.accts));S.dirty=false;$("#sbar").classList.add("hide");
+  selB();resetInv();renderSp();renderBa();renderQuick();
 }
 $("#bs").onchange=e=>{
   persist();
   const v=e.target.value;
   if(v==="new"){$("#nb").classList.remove("hide");$("#bs").value=B.cur;return}
-  B.cur=v;applyB();persist();toast("Switched to "+(B.list.find(x=>x.id===v).name||"business"));
+  guard(()=>{B.cur=v;applyB();persist();toast("Switched to "+(B.list.find(x=>x.id===v).name||"business"))});
 };
 $("#bi").onchange=$("#bs").onchange;
 $("#nc2").onclick=()=>$("#nb").classList.add("hide");
 $("#ng").onclick=()=>{
   const n=$("#nn").value.trim();if(!n){toast("Enter a business name");return}
-  const r=mk(n,$("#nt2").value);B.list.push(r);B.cur=r.id;
-  $("#nb").classList.add("hide");$("#nn").value="";applyB();persist();toast("Business added");
+  const r=mk(n,$("#nt2").value);
+  guard(()=>{B.list.push(r);B.cur=r.id;
+  $("#nb").classList.add("hide");$("#nn").value="";applyB();persist();toast("Business added")});
 };
-$("#rb").onclick=e=>{
+$("#rb").onclick=()=>{
   if(B.list.length<2){toast("You need at least one business");return}
-  if(!rbA){rbA=true;e.target.textContent="Tap again to remove it for good";clearTimeout(rbT);rbT=setTimeout(()=>{rbA=false;$("#rb").textContent="Remove this business"},3000);return}
-  rbA=false;clearTimeout(rbT);e.target.textContent="Remove this business";
-  B.list=B.list.filter(x=>x.id!==B.cur);B.cur=B.list[0].id;applyB();persist();toast("Business removed");
+  ask("Delete "+($("#bn").value||"this business")+" and all its invoices? This can’t be undone.","Delete",()=>{DEL.b.push(B.cur);B.list=B.list.filter(x=>x.id!==B.cur);B.cur=B.list[0].id;applyB();persist();toast("Business deleted")});
 };
 document.addEventListener("input",e=>{
+  if(e.target.closest("#se")&&!e.target.closest("#nb")&&e.target.id!=="bs")dirt();
   if(e.target.id==="bn"){const o=$("#bs").selectedOptions[0],o2=$("#bi").selectedOptions[0];if(o&&$("#bs").value!=="new"){o.textContent=e.target.value||"Unnamed";if(o2)o2.textContent=o.textContent}}
   clearTimeout(sT);sT=setTimeout(persist,400);
 });
-function initB(){
-  try{B=JSON.parse(localStorage.getItem("biz"))}catch(e){B=null}
-  if(!B||!B.list||!B.list.length){
-    const r=mk("Your business name","craft");
-    r.clients=loadC();
-    try{const p=JSON.parse(localStorage.getItem("prices"))||{};r.lines.forEach(l=>{if(p[l.n])l.p=p[l.n]})}catch(e){}
-    B={cur:r.id,list:[r]};
-  }
-  if(!B.list.find(x=>x.id===B.cur))B.cur=B.list[0].id;
-  applyB();persist();
-  const a=$("#wa a");if(a)a.onclick=()=>setTimeout(finish,600);
+const uid=()=>crypto.randomUUID();
+const REC0=/type=recovery/.test(location.hash);
+const SB=window.supabase?window.supabase.createClient("https://gvvedakebueykqrzmkll.supabase.co","sb_publishable_rvQpg9UGBZj3ddMy4CBvyQ_XNlTpHCG"):null;
+let U=null,pend=false,busy=false,again=false,syncT,lmode=REC0?"rec":"in";
+const DEL={b:[],c:[],i:[]},SY={};
+const rowB=b=>({id:b.id,name:b.name||"",logo:b.logo||"",logo_w:b.lw||0,logo_h:b.lh||0,message:b.msg||"",accounts:b.accts||[],lines:b.lines||[],last_no:b.last||null});
+const rowC=(c,b)=>({id:c.id,business_id:b.id,name:c.n||"",whatsapp:c.w||"",discount:c.x||0});
+const rowI=(v,b)=>({id:v.id,business_id:b.id,number:v.no||"",issue_date:v.date||iso(0),due_date:v.due||null,status:v.st||"unpaid",sent:v.sent!==false,client_name:(v.c&&v.c.n)||"",client_whatsapp:(v.c&&v.c.w)||"",discount_pct:v.pc||0,items:v.items||[],note:v.note||"",subtotal:v.sub||0,discount:v.d||0,total:v.tot||0,bank:v.ba||null,created_at:new Date(v.t||Date.now()).toISOString()});
+function seed(){for(const k in SY)delete SY[k];B.list.forEach(b=>{SY[b.id]=JSON.stringify(rowB(b));b.clients.forEach(c=>{if(c.id)SY[c.id]=JSON.stringify(rowC(c,b))});(b.invs||[]).forEach(v=>SY[v.id]=JSON.stringify(rowI(v,b)))})}
+async function loadRemote(){
+  const [bs,cs,is]=await Promise.all([SB.from("businesses").select("*").order("created_at"),SB.from("clients").select("*").order("created_at"),SB.from("invoices").select("*").order("created_at")]);
+  const er=bs.error||cs.error||is.error;if(er)throw er;
+  return bs.data.map(b=>({id:b.id,name:b.name,logo:b.logo,lw:b.logo_w,lh:b.logo_h,msg:b.message||MSG.craft,accts:b.accounts||[],lines:b.lines||[],last:b.last_no||"",no:"INV-0001",
+    clients:cs.data.filter(c=>c.business_id===b.id).map(c=>({id:c.id,n:c.name,w:c.whatsapp,x:c.discount})),
+    invs:is.data.filter(v=>v.business_id===b.id).map(v=>({id:v.id,no:v.number,date:v.issue_date,due:v.due_date||"",st:v.status,sent:v.sent,c:{n:v.client_name,w:v.client_whatsapp},pc:v.discount_pct,items:v.items||[],note:v.note,sub:v.subtotal,d:v.discount,tot:v.total,ba:v.bank,t:new Date(v.created_at).getTime()}))}));
 }
+function qs(){pend=true;clearTimeout(syncT);syncT=setTimeout(syncAll,700)}
+async function syncAll(){
+  if(!U||!B)return;
+  clearTimeout(syncT);
+  if(busy){again=true;return}
+  busy=true;
+  try{
+    B.list.forEach(b=>b.clients.forEach(c=>{if(!c.id)c.id=uid()}));
+    for(const [t,k] of [["businesses","b"],["clients","c"],["invoices","i"]]){
+      const ids=DEL[k].filter(Boolean);
+      if(ids.length){const r=await SB.from(t).delete().in("id",ids);if(r.error)throw r.error;ids.forEach(x=>delete SY[x]);DEL[k]=[]}
+    }
+    const bs=B.list.map(rowB),cs=[],is=[];
+    B.list.forEach(b=>{b.clients.forEach(c=>cs.push(rowC(c,b)));(b.invs||[]).forEach(v=>is.push(rowI(v,b)))});
+    for(const [t,a] of [["businesses",bs],["clients",cs],["invoices",is]]){
+      const c=a.filter(r=>SY[r.id]!==JSON.stringify(r));
+      if(c.length){const r=await SB.from(t).upsert(c);if(r.error)throw r.error;c.forEach(x=>SY[x.id]=JSON.stringify(x))}
+    }
+    pend=false;
+  }catch(e){console.error(e);toast("Couldn’t save to the cloud. Check your connection.")}
+  busy=false;
+  if(again){again=false;syncAll()}
+}
+function legacy(){try{if(localStorage.getItem("legacy_done"))return null;const o=JSON.parse(localStorage.getItem("biz"));return o&&o.list&&o.list.length?o:null}catch(e){return null}}
+function convert(o){return o.list.map(b=>({id:uid(),name:b.name||"My business",logo:b.logo||"",lw:b.lw||0,lh:b.lh||0,msg:b.msg||MSG.craft,lines:b.lines||[],last:b.last||"",no:b.no||"INV-0001",accts:b.accts||((b.bk||b.ah||b.an||b.bc)?[{label:"Main account",bank:b.bk||"",holder:b.ah||"",an:b.an||"",bc:b.bc||""}]:[]),clients:(b.clients||[]).map(c=>({id:uid(),n:c.n,w:c.w||"",x:c.x||0})),invs:(b.invs||[]).map(v=>({...v,id:uid(),sent:v.sent!==false}))}))}
+function two(msg,a,b){return new Promise(res=>{$("#mt").textContent=msg;$("#mbtn").innerHTML=`<button class="btn alt" type="button" id="t1">${a}</button><button class="btn" type="button" id="t2">${b}</button>`;$("#md").classList.remove("hide");$("#t1").onclick=()=>{$("#md").classList.add("hide");res(false)};$("#t2").onclick=()=>{$("#md").classList.add("hide");res(true)}})}
+function lgErr(m){const e=$("#lm");e.textContent=m||"";e.classList.toggle("hide",!m)}
+function lgMode(m){
+  lmode=m;const up=m==="up",rc=m==="rec";
+  $("#lgt").textContent=rc?"Set a new password":up?"Create your account":"Sign in";
+  $("#lgs").textContent=rc?"Choose a new password for your account.":up?"Use an email address you can get to. You’ll use it to sign in on any device.":"Sign in to see your invoices on any device.";
+  $("#lew").classList.toggle("hide",rc);$("#lpl").textContent=rc?"New password":"Password";
+  $("#lp").autocomplete=(up||rc)?"new-password":"current-password";
+  $("#lgo").textContent=rc?"Save password":up?"Create account":"Sign in";
+  $("#lsw").textContent=up?"I already have an account":"Create an account";
+  $("#lsw").classList.toggle("hide",rc);$("#lfp").classList.toggle("hide",rc||up);
+  lgErr("");
+}
+function showLogin(msg){$("#lg").classList.remove("hide");lgMode(lmode);if(msg)lgErr(msg)}
+async function enter(s){
+  U=s.user;$("#lg").classList.add("hide");$("#ue").textContent=U.email||"";
+  try{
+    let list=await loadRemote(),fresh=false;
+    if(!list.length){
+      fresh=true;
+      const lg=legacy();
+      if(lg&&await two("Import the invoices and settings saved on this device into your account?","Start fresh","Import"))list=convert(lg);
+      else list=[mk("My business","craft")];
+      try{localStorage.setItem("legacy_done","1")}catch(e){}
+    }
+    B={cur:list[0].id,list};S.hf="";
+    if(fresh)await syncAll();else seed();
+    applyB();scr("#home");
+  }catch(e){U=null;B=null;showLogin("Couldn’t load your data. "+(e&&e.message?e.message:"Check your connection")+".")}
+}
+async function boot(){
+  if(!SB){showLogin("Couldn’t load the sign-in tools. Check your connection and reload.");return}
+  const {data}=await SB.auth.getSession();
+  if(REC0&&data.session){lgMode("rec");showLogin();return}
+  if(data.session)await enter(data.session);else showLogin();
+}
+async function signOut(){
+  if(pend)await syncAll();
+  await SB.auth.signOut();U=null;B=null;$("#dr").classList.add("hide");$("#home").innerHTML="";$("#ue").textContent="";lmode="in";showLogin();
+}
+$("#lsw").onclick=()=>lgMode(lmode==="up"?"in":"up");
+$("#lfp").onclick=async()=>{
+  const em=$("#le").value.trim();if(!em){lgErr("Enter your email above first.");return}
+  const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+  lgErr(r.error?r.error.message:"If that email has an account, a reset link is on its way.");
+};
+$("#lp").addEventListener("keydown",e=>{if(e.key==="Enter")$("#lgo").click()});
+$("#lgo").onclick=async()=>{
+  lgErr("");const em=$("#le").value.trim(),pw=$("#lp").value;
+  if(lmode!=="rec"&&!em){lgErr("Enter your email.");return}
+  if(pw.length<8){lgErr("Use a password with at least 8 characters.");return}
+  $("#lgo").disabled=true;
+  try{
+    if(lmode==="rec"){
+      const r=await SB.auth.updateUser({password:pw});if(r.error)throw r.error;
+      history.replaceState(null,"",location.pathname+location.search);
+      const s=(await SB.auth.getSession()).data.session;lmode="in";await enter(s);
+    }else{
+      const r=lmode==="up"?await SB.auth.signUp({email:em,password:pw}):await SB.auth.signInWithPassword({email:em,password:pw});
+      if(r.error)throw r.error;
+      if(!r.data.session){lgMode("in");lgErr("Check your email to confirm your account, then sign in.")}
+      else await enter(r.data.session);
+    }
+  }catch(e){lgErr(e.message||"Something went wrong. Try again.")}
+  $("#lgo").disabled=false;
+};
+document.addEventListener("visibilitychange",async()=>{
+  if(document.hidden){if(pend)syncAll();return}
+  if(!U||!B||pend||S.dirty||$("#home").classList.contains("hide"))return;
+  try{const list=await loadRemote();if(!list.length)return;B.list=list;if(!list.find(x=>x.id===B.cur))B.cur=list[0].id;seed();applyB();renderHome()}catch(e){}
+});
 const incr=n=>{const m=String(n).match(/^(.*?)(\d+)$/);return m?m[1]+String(+m[2]+1).padStart(m[2].length,"0"):n+"-2"};
 const effSt=()=>{const s=$("#st").value,d=$("#du").value;return s==="unpaid"&&d&&d<iso(0)?"overdue":s};
-const invSt=x=>x.st==="paid"?"paid":x.sent===false?"draft":(x.due&&x.due<iso(0)?"overdue":"unpaid");
-function scr(id){["#home","#se","#edit","#pv","#cm"].forEach(s=>$(s).classList.add("hide"));$(id).classList.remove("hide");$(".bar").classList.toggle("hide",id!=="#edit");$("#dr").classList.add("hide");$("#ttl").textContent=({"#home":"Invoices","#se":"Settings","#cm":"Clients"})[id]||"Invoice";if(id==="#home")renderHome();window.scrollTo(0,0)}
+const invSt=x=>x.st==="paid"?"paid":x.sent===false?"draft":((x.st==="overdue"||(x.due&&x.due<iso(0)))?"overdue":"unpaid");
+function scr(id){["#home","#se","#edit","#pv","#cm"].forEach(s=>$(s).classList.add("hide"));$(id).classList.remove("hide");$(".bar").classList.toggle("hide",id!=="#edit");$("#dr").classList.add("hide");const sub=["#edit","#pv","#cm"].includes(id);$("#bb").classList.toggle("hide",!sub);$("#sbar").classList.toggle("hide",!(id==="#se"&&S.dirty));$("#mnu").classList.toggle("hide",sub);$("#ttl").textContent=({"#home":"Invoices","#se":"Settings","#cm":"Clients"})[id]||"Invoice";if(id==="#home")renderHome();window.scrollTo(0,0)}
 function setH(){$("#edit h1").textContent=S.cur?"Invoice "+$("#no").value:"New invoice"}
 function resetInv(){
   const r=B.list.find(x=>x.id===B.cur);
-  S.cur=null;S.lockPc=null;S.sel="";
-  $("#nt").value="";$("#st").value="unpaid";$("#dt").value=iso(0);$("#du").value=iso(7);$("#cn").value="";$("#cw").value="";$("#sv").checked=false;
+  S.cur=null;S.lockPc=null;S.lockAc=null;S.sel="";
+  $("#nt").value="";$("#st").value="unpaid";$("#dt").value=iso(0);$("#du").value=iso(7);$("#cn").value="";$("#cw").value="";$("#cq").value="";$("#er").classList.add("hide");$("#sv").checked=false;
   if(r&&r.last)$("#no").value=incr(r.last);
   S.items=S.lines.filter(l=>l.a&&l.n).map(l=>({d:l.n,q:1,p:l.p}));if(!S.items.length)S.items=[{d:"",q:1,p:0}];
-  clientSelect();renderItems();setH();
+  clientSelect();renderItems();fillAc();setH();
 }
 function saveInv(sent){
   const r=B.list.find(x=>x.id===B.cur);r.invs=r.invs||[];
   const c=client(),k=calc(),no=$("#no").value||"INV";
-  const rec={id:S.cur||("i"+Date.now().toString(36)),no,date:$("#dt").value,due:$("#du").value,st:$("#st").value,c:{n:c.n,w:c.w},pc:k.pc,items:S.items.filter(i=>i.p>0&&i.q>0).map(i=>({d:i.d,q:i.q,p:i.p})),note:$("#nt").value,sub:k.sub,d:k.d,tot:k.tot,t:Date.now(),sent:!!sent};
+  const rec={id:S.cur||uid(),no,date:$("#dt").value,due:$("#du").value,st:$("#st").value,c:{n:c.n,w:c.w},pc:k.pc,items:S.items.filter(i=>i.p>0&&i.q>0).map(i=>({d:i.d,q:i.q,p:i.p})),note:$("#nt").value,sub:k.sub,d:k.d,tot:k.tot,t:Date.now(),sent:!!sent,ba:acct()};
   const i=r.invs.findIndex(x=>x.id===rec.id);
   if(i>=0){rec.t=r.invs[i].t;rec.sent=!!sent||r.invs[i].sent!==false;r.invs[i]=rec}else{r.invs.push(rec);r.last=no}
   S.cur=rec.id;persist();setH();return rec;
@@ -430,9 +539,9 @@ function openInv(id,dup){
   const ix=S.clients.findIndex(c=>c.n===v.c.n);
   if(dup&&ix>=0)S.sel=String(ix);
   else{S.sel="new";$("#cn").value=v.c.n;$("#cw").value=v.c.w;S.lockPc=v.pc}
-  if(!dup){S.cur=v.id;$("#no").value=v.no;$("#dt").value=v.date;$("#du").value=v.due;$("#st").value=v.st}
+  if(!dup){S.lockAc=v.ba||null;const ai=(r.accts||[]).findIndex(a=>v.ba&&a.an===v.ba.an&&a.bank===v.ba.bank);if(ai>=0)$("#ac").value=String(ai);S.cur=v.id;$("#no").value=v.no;$("#dt").value=v.date;$("#du").value=v.due;$("#st").value=v.st}
   clientSelect();renderItems();setH();
-  if(dup){scr("#edit");toast("Copied. Change what you need.")}else if(v.sent===false)scr("#edit");else preview();
+  if(dup){scr("#edit");toast("Copied. Change what you need.")}else if(v.sent===false)scr("#edit");else{pvBack="#home";preview()}
 }
 function listInv(){
   const r=B.list.find(x=>x.id===B.cur),v=(r.invs||[]).slice().sort((a,b)=>b.t-a.t);
@@ -447,35 +556,97 @@ function chk(){
 }
 let dT,dA=false;
 function wireInv(){
-  $("#pd").onclick=()=>{$("#st").value=$("#st").value==="paid"?"unpaid":"paid";saveInv(true);preview();toast($("#st").value==="paid"?"Marked as paid":"Marked as unpaid")};
-  $("#dp").onclick=()=>{const v=saveInv();openInv(v.id,true)};
-  $("#sv2").onclick=()=>{saveInv();finish();toast("Saved as a draft")};
+  const p=$("#pd");if(p){p.value=$("#st").value;p.onchange=()=>{$("#st").value=p.value;saveInv(true);preview();toast("Marked as "+p.value)}}
+  const dpb=$("#dp");if(dpb)dpb.onclick=()=>{const v=saveInv();openInv(v.id,true)};
+  const s2=$("#sv2");if(s2)s2.onclick=()=>{saveInv();finish();toast("Saved as a draft")};
   $("#il2").onclick=()=>scr("#home");
   const d=$("#dx");
-  if(d)d.onclick=e=>{
-    if(!dA){dA=true;e.target.textContent="Tap again to delete";clearTimeout(dT);dT=setTimeout(()=>{dA=false;if(e.target.isConnected)e.target.textContent="Delete"},3000);return}
-    dA=false;clearTimeout(dT);
-    const r=B.list.find(x=>x.id===B.cur);r.invs=(r.invs||[]).filter(x=>x.id!==S.cur);persist();finish();toast("Invoice deleted");
-  };
+  if(d)d.onclick=()=>ask("Delete invoice "+$("#no").value+"? This can’t be undone.","Delete",()=>{
+    const r=B.list.find(x=>x.id===B.cur);DEL.i.push(S.cur);r.invs=(r.invs||[]).filter(x=>x.id!==S.cur);persist();finish();toast("Invoice deleted");
+  });
 }
 const finish=()=>{resetInv();scr("#home")};
 function openAny(bid,id){if(bid!==B.cur){persist();B.cur=bid;applyB()}openInv(id)}
 function leave(){persist();const v=id=>!$(id).classList.contains("hide");if((v("#edit")||v("#pv"))&&client().n)saveInv()}
 function renderHome(){
-  const all=[];B.list.forEach(b=>(b.invs||[]).forEach(x=>all.push({b,x})));
+  const all=[];if(S.hf&&!B.list.find(b=>b.id===S.hf))S.hf="";B.list.forEach(b=>{if(!S.hf||b.id===S.hf)(b.invs||[]).forEach(x=>all.push({b,x}))});
   all.sort((p,q)=>q.x.t-p.x.t);
   const owed=all.filter(o=>o.x.sent!==false&&o.x.st!=="paid").reduce((a,o)=>a+o.x.tot,0),od=all.filter(o=>invSt(o.x)==="overdue").length,multi=B.list.length>1;
-  $("#home").innerHTML=`<button class="btn" id="ni" type="button" style="width:100%">New invoice</button><p class="sub" style="margin:12px 0">${owed?`Still owed ${R(owed)}${od?` · ${od} overdue`:""}`:"Nothing owed right now"}</p><div class="card">${all.length?all.map(o=>{const s=invSt(o.x);return `<div class="cr" data-b="${o.b.id}" data-o="${o.x.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(o.x.no)} · ${esc(o.x.c.n||"No client")}</b><div class="m2">${multi?esc(o.b.name||"")+" · ":""}${fd(o.x.date)}</div></div><div style="text-align:right"><b>${R(o.x.tot)}</b><br><span class="chip ${s}">${s[0].toUpperCase()+s.slice(1)}</span></div></div>`}).join(""):`<p class="m2">No invoices yet. Tap New invoice to start.</p>`}</div>`;
+  $("#home").innerHTML=`<button class="btn" id="ni" type="button" style="width:100%">New invoice</button>${B.list.length>1?`<select id="hf" aria-label="Filter by business" style="margin-top:12px"><option value="">All businesses</option>${B.list.map(b=>`<option value="${b.id}"${b.id===S.hf?" selected":""}>${esc(b.name||"Unnamed")}</option>`).join("")}</select>`:""}<p class="sub" style="margin:12px 0">${owed?`Still owed${S.hf?" ("+esc((B.list.find(b=>b.id===S.hf)||{}).name||"")+")":""} ${R(owed)}${od?` · ${od} overdue`:""}`:"Nothing owed right now"}</p><div class="card">${all.length?all.map(o=>{const s=invSt(o.x);return `<div class="cr" data-b="${o.b.id}" data-o="${o.x.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(o.x.no)} · ${esc(o.x.c.n||"No client")}</b><div class="m2">${multi?esc(o.b.name||"")+" · ":""}${fd(o.x.date)}</div></div><div style="text-align:right"><b>${R(o.x.tot)}</b><br><span class="chip ${s}">${s[0].toUpperCase()+s.slice(1)}</span></div></div>`}).join(""):`<p class="m2">No invoices yet. Tap New invoice to start.</p>`}</div>`;
 }
 $("#home").onclick=e=>{
   const o=e.target.closest("[data-o]");if(o){openAny(o.dataset.b,o.dataset.o);return}
   if(e.target.id==="ni")newInv();
 };
-$("#mn").onclick=()=>$("#dr").classList.toggle("hide");
-$("#dr").onclick=e=>{const g=e.target.dataset.go;if(g){leave();scr(g==="home"?"#home":"#se")}else if(e.target.classList.contains("dbg"))$("#dr").classList.add("hide")};
+let pvBack="#edit";
+function isSent(){const r=B.list.find(x=>x.id===B.cur),v=S.cur&&(r.invs||[]).find(x=>x.id===S.cur);return !!v&&v.sent!==false}
+const locked=()=>isSent()&&$("#st").value==="paid";
+function ask(msg,ok,fn){
+  $("#mt").textContent=msg;
+  $("#mbtn").innerHTML=`<button class="btn alt" type="button" id="mc2">Cancel</button><button class="btn" type="button" id="mo" style="background:var(--warn);color:#fff">${esc(ok)}</button>`;
+  $("#md").classList.remove("hide");
+  $("#mc2").onclick=()=>$("#md").classList.add("hide");
+  $("#mo").onclick=()=>{$("#md").classList.add("hide");fn()};
+}
+function valid(){
+  const e=[];document.querySelectorAll("#edit .bad").forEach(x=>x.classList.remove("bad"));
+  if(!$("#bi").value){e.push("Choose which business is billing.");$("#bi").classList.add("bad")}
+  if(!client().n){e.push("Choose a client, or enter the new client’s name.");(S.sel==="new"?$("#cn"):$("#cs")).classList.add("bad")}
+  if(!acct()){e.push("Choose a bank account. Add one in Settings if the list is empty.");$("#ac").classList.add("bad")}
+  const rows=document.querySelectorAll("#items .li");let ok=0;
+  S.items.forEach((it,i)=>{
+    if(!it.d&&!it.p)return;
+    const m=[],r=rows[i],f=k=>r&&r.querySelector(`[data-k="${k}"]`);
+    if(!it.d){m.push("a description");if(f("d"))f("d").classList.add("bad")}
+    if(!(it.q>0)){m.push("a quantity");if(f("q"))f("q").classList.add("bad")}
+    if(!(it.p>0)){m.push("a price");if(f("p"))f("p").classList.add("bad")}
+    if(m.length)e.push("Item "+(i+1)+" needs "+m.join(", ")+".");else ok++;
+  });
+  if(!ok&&!e.length)e.push("Add at least one item.");
+  const b=$("#er");b.classList.toggle("hide",!e.length);b.innerHTML=e.map(x=>"• "+esc(x)).join("<br>");
+  if(e.length){window.scrollTo(0,0);toast(e.length>1?"A few things need fixing":"One thing needs fixing")}
+  return !e.length;
+}
+$("#mnu").onclick=()=>$("#dr").classList.toggle("hide");
+$("#bb").onclick=()=>{const v=id=>!$(id).classList.contains("hide");if(v("#edit")){leave();scr("#home")}else if(v("#pv"))scr(pvBack);else if(v("#cm"))scr("#edit")};
+$("#cq").oninput=clientSelect;
+$("#ac").onchange=()=>{S.lockAc=null};
+function dirt(){S.dirty=true;$("#sbar").classList.toggle("hide",$("#se").classList.contains("hide"))}
+function acct(){
+  if(S.lockAc)return S.lockAc;
+  const r=B.list.find(x=>x.id===B.cur),a=(r.accts||[])[+$("#ac").value];
+  return a&&(a.bank||a.holder||a.an||a.bc)?{...a}:null;
+}
+function fillAc(){
+  const r=B.list.find(x=>x.id===B.cur),cur=$("#ac").value,l=r.accts||[];
+  $("#ac").innerHTML=l.length?l.map((a,i)=>`<option value="${i}">${esc(a.label||a.bank||"Account "+(i+1))}</option>`).join(""):`<option value="">No bank account yet (add one in Settings)</option>`;
+  if(l[+cur])$("#ac").value=cur;
+}
+function renderBa(){
+  $("#ba").innerHTML=`<h2 style="margin:14px 0 0">Bank accounts for EFT</h2>`+S.accts.map((a,i)=>`<div class="ac"><label>Name shown in the list</label><input data-ai="${i}" data-f="label" value="${esc(a.label)}" placeholder="e.g. Shelly Beach branch"><div class="row" style="margin-top:8px"><div><label>Bank</label><input data-ai="${i}" data-f="bank" value="${esc(a.bank)}"></div><div><label>Account holder</label><input data-ai="${i}" data-f="holder" value="${esc(a.holder)}"></div></div><div class="row" style="margin-top:8px"><div><label>Account number</label><input inputmode="numeric" data-ai="${i}" data-f="an" value="${esc(a.an)}"></div><div><label>Branch code</label><input inputmode="numeric" data-ai="${i}" data-f="bc" value="${esc(a.bc)}"></div></div><button class="link rm" type="button" data-ax="${i}">Delete this account</button></div>`).join("")+`<button class="link" id="aa" type="button">Add a bank account</button>`;
+}
+$("#ba").addEventListener("input",e=>{const i=e.target.dataset.ai;if(i!==undefined)S.accts[i][e.target.dataset.f]=e.target.value});
+$("#ba").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.dataset.ax!==undefined){const i=+t.dataset.ax;ask("Delete "+(S.accts[i].label||"this bank account")+"? Invoices already made keep their banking details.","Delete",()=>{S.accts.splice(i,1);renderBa();dirt()})}
+  else if(t.id==="aa"){S.accts.push({label:"",bank:"",holder:"",an:"",bc:""});renderBa();dirt()}
+});
+function saveSet(){S.dirty=false;persist();selB();fillAc();$("#sbar").classList.add("hide");toast("Settings saved")}
+$("#ss").onclick=saveSet;
+$("#sd").onclick=()=>{S.dirty=false;applyB();toast("Changes discarded")};
+function guard(fn){
+  if(!S.dirty){fn();return}
+  $("#mt").textContent="You have unsaved changes in Settings.";
+  $("#mbtn").innerHTML=`<button class="btn alt" type="button" id="g1">Discard</button><button class="btn" type="button" id="g2">Save</button>`;
+  $("#md").classList.remove("hide");
+  $("#g1").onclick=()=>{$("#md").classList.add("hide");S.dirty=false;applyB();fn()};
+  $("#g2").onclick=()=>{$("#md").classList.add("hide");saveSet();fn()};
+}
+$("#home").addEventListener("change",e=>{if(e.target.id==="hf"){S.hf=e.target.value;renderHome()}});
+$("#dr").onclick=e=>{const g=e.target.dataset.go;if(g==="out"){signOut()}else if(g){guard(()=>{leave();scr(g==="home"?"#home":"#se")})}else if(e.target.classList.contains("dbg"))$("#dr").classList.add("hide")};
 (()=>{const sd=document.createElement("div");sd.className="card";sd.appendChild($("#sp").closest("details"));[$("#bs").closest(".card"),$("#nb"),$("#bn").closest(".card"),sd].forEach(el=>$("#se").appendChild(el))})();
-initB();scr("#home");
-$("#go").onclick=preview;
+boot();
+$("#go").onclick=()=>{pvBack="#edit";if(valid())preview()};
 </script>
 </body>
 </html>
