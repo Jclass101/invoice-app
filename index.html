@@ -497,7 +497,7 @@ $("#lgo").onclick=async()=>{
       history.replaceState(null,"",location.pathname+location.search);
       const s=(await SB.auth.getSession()).data.session;lmode="in";await enter(s);
     }else{
-      const r=lmode==="up"?await SB.auth.signUp({email:em,password:pw}):await SB.auth.signInWithPassword({email:em,password:pw});
+      const r=lmode==="up"?await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}}):await SB.auth.signInWithPassword({email:em,password:pw});
       if(r.error)throw r.error;
       if(!r.data.session){lgMode("in");lgErr("Check your email to confirm your account, then sign in.")}
       else await enter(r.data.session);
